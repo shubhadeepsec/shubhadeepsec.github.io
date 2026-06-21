@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.275 841.889] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1472 >>
+stream
+BT
+/F1 20 Tf
+50 780 Td
+(SHUBHADEEP MAHAPATRA) Tj
+/F1 12 Tf
+0 -25 Td
+(Cybersecurity Researcher & Penetration Tester) Tj
+0 -20 Td
+(Email: subhadip.sec@gmail.com | GitHub: malrobust | X: @subhadeepsec) Tj
+0 -40 Td
+(PROFESSIONAL PROFILE) Tj
+/F1 10 Tf
+0 -20 Td
+(Self-taught cybersecurity researcher focused on web application penetration testing,) Tj
+0 -15 Td
+(OWASP Top 10 exploitation, and automating offensive security workflows. Developer of) Tj
+0 -15 Td
+(terminal-native autonomous AI agents and red teaming security utilities.) Tj
+/F1 12 Tf
+0 -35 Td
+(TECHNICAL SKILLS) Tj
+/F1 10 Tf
+0 -20 Td
+(Languages: Python, Bash, JavaScript, HTML, CSS, SQL) Tj
+0 -15 Td
+(Tools & Frameworks: Nmap, Burp Suite, Metasploit, Wireshark, Git, Linux (Kali, Arch)) Tj
+0 -15 Td
+(Specialties: Web Penetration Testing, Source Code Auditing, AI Agent Tooling) Tj
+/F1 12 Tf
+0 -35 Td
+(FEATURED PROJECTS) Tj
+/F1 10 Tf
+0 -20 Td
+(ORIGAMI - Simplicity ladder plugin for autonomous coding agents) Tj
+0 -15 Td
+(SMAUG - Terminal-native autonomous local LLM vulnerability scanner) Tj
+0 -15 Td
+(PHANTOM - Multi-phase automated AI penetration testing framework) Tj
+0 -15 Td
+(REDFORGE - Red team CLI automation and reporting utility in Python) Tj
+/F1 12 Tf
+0 -35 Td
+(SECURITY DISCLOSURES & COMPLIANCE) Tj
+/F1 10 Tf
+0 -20 Td
+(Active researcher in bug bounty programs, adhering to standard vulnerability disclosure) Tj
+0 -15 Td
+(policies. PGP Key & RFC 9116 security.txt published on malrobust.github.io.) Tj
+ET
+streamend
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000249 00000 n 
+0000001773 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1843
+%%EOF
