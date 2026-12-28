@@ -1,6 +1,6 @@
-/* VOIDSEC — epic 3D background entity
-   Nebula particles, energy shield, orbit rings, click explosions,
-   bot drone transformation. Emissive-driven, minimal lighting. */
+/* VOIDSEC — scroll-driven 3D background entity
+   A stylized bot built from primitives that changes pose, position,
+   scale and glow as you scroll through the page. Pure Three.js, no assets. */
 
 import * as THREE from "three";
 
@@ -28,16 +28,19 @@ import * as THREE from "three";
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0a0a0a, 0.05);
+  scene.fog = new THREE.FogExp2(0x0a0a0a, 0.055);
 
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
   camera.position.set(0, 0, 6.4);
 
-  // ── Minimal lighting: ambient + one emissive-driven point ────
-  scene.add(new THREE.AmbientLight(0x404050, 1.2));
-  const accentLight = new THREE.PointLight(0xff7a1a, 50, 25);
-  accentLight.position.set(3, 4, 4);
-  scene.add(accentLight);
+  // ── Lights ───────────────────────────────────────────────────
+  scene.add(new THREE.AmbientLight(0x333340, 1.4));
+  const keyLight = new THREE.PointLight(0xff7a1a, 60, 20);
+  keyLight.position.set(3, 4, 4);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0xffb020, 30, 15);
+  rimLight.position.set(-4, 1, -2);
+  scene.add(rimLight);
 
   // ── Materials ────────────────────────────────────────────────
   const bodyMat = new THREE.MeshStandardMaterial({
@@ -53,36 +56,12 @@ import * as THREE from "three";
   const accentMat = new THREE.MeshStandardMaterial({
     color: 0x1a0d02,
     emissive: 0xff7a1a,
-    emissiveIntensity: 2.5,
+    emissiveIntensity: 2.2,
     metalness: 0.4,
     roughness: 0.4,
   });
-  const shieldMat = new THREE.MeshBasicMaterial({
-    color: 0xff7a1a,
-    transparent: true,
-    opacity: 0.08,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const ringMatCyan = new THREE.MeshBasicMaterial({
-    color: 0x00ffff,
-    transparent: true,
-    opacity: 0.35,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const ringMatMagenta = new THREE.MeshBasicMaterial({
-    color: 0xff00ff,
-    transparent: true,
-    opacity: 0.3,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
 
-  // ── The entity: bot with drone transformation ────────────────
+  // ── The entity: hovering security bot ────────────────────────
   const bot = new THREE.Group();
   const headGroup = new THREE.Group();
 
@@ -95,18 +74,26 @@ import * as THREE from "three";
 
   // head
   add(new THREE.BoxGeometry(1.3, 0.9, 0.9), bodyMat, 0, 1.35, 0, headGroup);
-  add(new THREE.BoxGeometry(1.02, 0.3, 0.06), accentMat, 0, 1.38, 0.46, headGroup);
+  // visor slit
+  const visor = add(new THREE.BoxGeometry(1.02, 0.3, 0.06), accentMat, 0, 1.38, 0.46, headGroup);
+  // eyes (blink targets)
   const eyeGeo = new THREE.BoxGeometry(0.14, 0.16, 0.08);
   const eyeL = add(eyeGeo, accentMat, -0.28, 1.38, 0.5, headGroup);
   const eyeR = add(eyeGeo, accentMat, 0.28, 1.38, 0.5, headGroup);
+  // antenna + tip
   add(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), darkMat, 0, 2.15, 0, headGroup);
   const antTip = add(new THREE.SphereGeometry(0.09, 16, 16), accentMat, 0, 2.44, 0, headGroup);
+  // neck
   add(new THREE.CylinderGeometry(0.16, 0.2, 0.18, 12), darkMat, 0, 0.82, 0);
+  // torso
   add(new THREE.BoxGeometry(1.15, 1.05, 0.75), bodyMat, 0, 0.15, 0);
+  // chest core
   add(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), accentMat, 0, 0.32, 0.4)
     .rotation.x = Math.PI / 2;
+  // shoulder pads
   add(new THREE.BoxGeometry(0.35, 0.22, 0.6), darkMat, -0.78, 0.62, 0);
   add(new THREE.BoxGeometry(0.35, 0.22, 0.6), darkMat, 0.78, 0.62, 0);
+  // arms
   const armGeo = new THREE.CapsuleGeometry(0.11, 0.55, 6, 12);
   const armL = add(armGeo, bodyMat, -0.85, 0.15, 0);
   const armR = add(armGeo, bodyMat, 0.85, 0.15, 0);
@@ -114,22 +101,14 @@ import * as THREE from "three";
   armR.rotation.z = -0.35;
   add(new THREE.SphereGeometry(0.13, 12, 12), accentMat, -1.05, -0.28, 0);
   add(new THREE.SphereGeometry(0.13, 12, 12), accentMat, 1.05, -0.28, 0);
+  // hover ring + underglow
   const ring = add(new THREE.TorusGeometry(0.62, 0.035, 12, 48), accentMat, 0, -0.85, 0);
   ring.rotation.x = Math.PI / 2;
+  const underglow = new THREE.PointLight(0xff7a1a, 8, 4);
+  underglow.position.set(0, -0.9, 0);
+  bot.add(underglow);
 
-  // Energy shield bubble (pulses with glow)
-  const shield = add(new THREE.SphereGeometry(1.8, 32, 32), shieldMat, 0, 0.4, 0);
-  shield.visible = false;
-
-  // Orbit rings (epic halo)
-  const orbit1 = add(new THREE.TorusGeometry(2.2, 0.015, 8, 64), ringMatCyan, 0, 0.4, 0);
-  const orbit2 = add(new THREE.TorusGeometry(2.6, 0.015, 8, 64), ringMatMagenta, 0, 0.4, 0);
-  orbit1.rotation.x = Math.PI / 2.3;
-  orbit2.rotation.x = -Math.PI / 2.7;
-  orbit1.rotation.y = 0.3;
-  orbit2.rotation.y = -0.3;
-
-  // Drone parts
+  // Drone parts (hidden until transformation)
   const wingGeo = new THREE.BoxGeometry(2.5, 0.05, 0.6);
   const wingL = add(wingGeo, accentMat, -1.8, 0, 0);
   const wingR = add(wingGeo, accentMat, 1.8, 0, 0);
@@ -144,76 +123,60 @@ import * as THREE from "three";
   bot.add(headGroup);
   scene.add(bot);
 
-  // ── Nebula particle field (multi-color, vertex-colored) ──────
-  const COUNT = MOBILE ? 400 : 1200;
+  // ── Particle field ───────────────────────────────────────────
+  const isMobile = MOBILE;
+  const COUNT = isMobile ? 350 : 900;
   const pGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(COUNT * 3);
-  const colors = new Float32Array(COUNT * 3);
-  const colorPalette = [
-    new THREE.Color(0xff7a1a), // orange
-    new THREE.Color(0x00ffff), // cyan
-    new THREE.Color(0xff00ff), // magenta
-    new THREE.Color(0xffb020), // amber
-  ];
+  const seed = new Float32Array(COUNT);
   for (let i = 0; i < COUNT; i++) {
-    const r = 3.5 + Math.random() * 10;
+    // shell distribution
+    const r = 3.2 + Math.random() * 7;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    pos[i * 3 + 1] = r * Math.cos(phi) * 0.6 - 1;
-    pos[i * 3 + 2] = -3 - Math.random() * 10;
-    const c = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
+    pos[i * 3 + 1] = r * Math.cos(phi) * 0.7;
+    pos[i * 3 + 2] = -2 - Math.random() * 8;
+    seed[i] = Math.random() * Math.PI * 2;
   }
   pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  pGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const particles = new THREE.Points(
     pGeo,
     new THREE.PointsMaterial({
-      size: MOBILE ? 0.04 : 0.06,
+      color: 0xff8a3d,
+      size: isMobile ? 0.035 : 0.05,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.75,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       sizeAttenuation: true,
-      vertexColors: true,
     })
   );
   scene.add(particles);
 
-  // ── Floating geometric shapes (multi-color) ─────────────────
-  const shapeCount = MOBILE ? 25 : 60;
+  // ── Floating geometric shapes ───────────────────────────────
+  const shapeCount = isMobile ? 20 : 45;
   const shapes = [];
   const shapeGeos = [
-    new THREE.BoxGeometry(0.3, 0.3, 0.3),
-    new THREE.OctahedronGeometry(0.25),
-    new THREE.TetrahedronGeometry(0.28),
-    new THREE.IcosahedronGeometry(0.22),
+    new THREE.BoxGeometry(0.25, 0.25, 0.25),
+    new THREE.OctahedronGeometry(0.2),
+    new THREE.TetrahedronGeometry(0.22),
   ];
-  const shapeColors = [0xff7a1a, 0x00ffff, 0xff00ff, 0xffb020];
-  const shapeMats = shapeColors.map(
-    (c) =>
-      new THREE.MeshStandardMaterial({
-        color: c,
-        metalness: 0.8,
-        roughness: 0.3,
-        transparent: true,
-        opacity: 0.6,
-        emissive: c,
-        emissiveIntensity: 0.3,
-      })
-  );
+  const shapeMat = new THREE.MeshStandardMaterial({
+    color: 0xff7a1a,
+    metalness: 0.7,
+    roughness: 0.4,
+    transparent: true,
+    opacity: 0.5,
+  });
 
   for (let i = 0; i < shapeCount; i++) {
     const geo = shapeGeos[Math.floor(Math.random() * shapeGeos.length)];
-    const mat = shapeMats[Math.floor(Math.random() * shapeMats.length)];
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(geo, shapeMat);
     mesh.position.set(
-      (Math.random() - 0.5) * 16,
-      (Math.random() - 0.5) * 12 - 2,
-      -2 - Math.random() * 12
+      (Math.random() - 0.5) * 14,
+      (Math.random() - 0.5) * 10 - 2,
+      -2 - Math.random() * 10
     );
     mesh.rotation.set(
       Math.random() * Math.PI,
@@ -221,70 +184,28 @@ import * as THREE from "three";
       Math.random() * Math.PI
     );
     mesh.userData = {
-      speed: 0.2 + Math.random() * 0.5,
-      rotSpeed: (Math.random() - 0.5) * 2,
-      amp: 0.3 + Math.random() * 0.6,
+      speed: 0.2 + Math.random() * 0.4,
+      rotSpeed: (Math.random() - 0.5) * 1.5,
+      amp: 0.3 + Math.random() * 0.5,
       phase: Math.random() * Math.PI * 2,
     };
     scene.add(mesh);
     shapes.push(mesh);
   }
 
-  // ── Explosion particle pool (click bursts) ───────────────────
-  const EXPLOSION_COUNT = 200;
-  const expGeo = new THREE.BufferGeometry();
-  const expPos = new Float32Array(EXPLOSION_COUNT * 3);
-  const expVel = new Float32Array(EXPLOSION_COUNT * 3);
-  const expLife = new Float32Array(EXPLOSION_COUNT);
-  const expColors = new Float32Array(EXPLOSION_COUNT * 3);
-  expGeo.setAttribute("position", new THREE.BufferAttribute(expPos, 3));
-  expGeo.setAttribute("color", new THREE.BufferAttribute(expColors, 3));
-  const explosion = new THREE.Points(
-    expGeo,
-    new THREE.PointsMaterial({
-      size: 0.08,
-      transparent: true,
-      opacity: 1,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      vertexColors: true,
-    })
-  );
-  explosion.visible = false;
-  scene.add(explosion);
-
-  function spawnExplosion(x, y, z) {
-    const palette = [0xff7a1a, 0x00ffff, 0xff00ff, 0xffb020, 0xffffff];
-    for (let i = 0; i < EXPLOSION_COUNT; i++) {
-      expPos[i * 3] = x;
-      expPos[i * 3 + 1] = y;
-      expPos[i * 3 + 2] = z;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const speed = 2 + Math.random() * 4;
-      expVel[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
-      expVel[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
-      expVel[i * 3 + 2] = Math.cos(phi) * speed;
-      expLife[i] = 1;
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      expColors[i * 3] = ((c >> 16) & 255) / 255;
-      expColors[i * 3 + 1] = ((c >> 8) & 255) / 255;
-      expColors[i * 3 + 2] = (c & 255) / 255;
-    }
-    explosion.visible = true;
-  }
-
-  // ── Scroll poses ─────────────────────────────────────────────
+  // Scroll poses ─────────────────────────────────────────────
+  // One pose per section: hero, about, stats, skills, work, contact.
+  // p = normalized scroll position of the section center.
   const sectionSel = ["#top", "#about", "#stats", "#skills", "#work", "#contact"];
   const poses = [
-    { x: 2.2, y: 0.4, z: 0, ry: 0.5, s: 1.0, cam: 6.8, glow: 1.2, ps: 1.2, drone: 0.0, shield: 0.3 },  // hero
-    { x: -2.0, y: 0.2, z: -0.5, ry: -0.8, s: 0.95, cam: 7.0, glow: 1.3, ps: 1.4, drone: 0.2, shield: 0.5 }, // about
-    { x: 0.0, y: 0.7, z: -1.2, ry: Math.PI * 0.5, s: 1.15, cam: 6.5, glow: 1.8, ps: 2.0, drone: 0.4, shield: 0.7 }, // stats
-    { x: 0.0, y: 1.2, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.3, glow: 1.6, ps: 1.8, drone: 0.6, shield: 0.8 }, // skills
-    { x: 0.0, y: 0.1, z: -0.8, ry: Math.PI * 2, s: 1.35, cam: 5.0, glow: 2.2, ps: 2.5, drone: 1.0, shield: 1.0 }, // work: drone mode + shield
-    { x: 0.0, y: -0.3, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.6, glow: 1.0, ps: 1.0, drone: 0.3, shield: 0.2 }, // contact
+    { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0, drone: 0.0 },  // hero: right side, facing in
+    { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2, drone: 0.2 }, // about: left, turned
+    { x: 0.0, y: 0.6, z: -1.2, ry: Math.PI * 0.5, s: 1.1, cam: 6.3, glow: 1.6, ps: 1.8, drone: 0.4 }, // stats: center, glowing
+    { x: 0.0, y: 1.1, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.2, glow: 1.4, ps: 1.6, drone: 0.6 }, // skills: back turned, particles surge
+    { x: 0.0, y: 0.0, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2, drone: 0.9 }, // work: zoom in, drone mode
+    { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8, drone: 0.3 }, // contact: small, settle
   ];
-  const accentStops = [0xff7a1a, 0xffb020, 0xff00ff, 0x00ffff, 0xff7a1a, 0xff00ff];
+  const accentStops = [0xff7a1a, 0xffb020, 0xff7a1a, 0xff5a1a, 0xff7a1a, 0xffb020];
 
   const keys = [];
   function buildKeys() {
@@ -335,17 +256,32 @@ import * as THREE from "three";
       glow: lerp(a.pose.glow, b.pose.glow, t),
       ps: lerp(a.pose.ps, b.pose.ps, t),
       drone: lerp(a.pose.drone, b.pose.drone, t),
-      shield: lerp(a.pose.shield, b.pose.shield, t),
       accent: lerp(a.accent, b.accent, t) | 0,
     };
   }
+
+  // ── Background scan line ─────────────────────────────────────
+  const scanLine = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 0.3),
+    new THREE.MeshBasicMaterial({
+      color: 0xff7a1a,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  scanLine.position.z = -5;
+  scene.add(scanLine);
+
+  let scanY = -4;
+  let scanActive = false;
+  let scanNext = 3 + Math.random() * 4;
 
   // ── Input / scroll state ─────────────────────────────────────
   let scrollP = 0;
   let vel = 0;
   let lastY = window.scrollY;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  let clickAnim = 0;
 
   window.addEventListener(
     "scroll",
@@ -371,33 +307,17 @@ import * as THREE from "three";
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  // ── Click interaction ───────────────────────────────────────
   canvas.addEventListener("click", () => {
     clickAnim = 1;
-    spawnExplosion(bot.position.x, bot.position.y + 0.5, bot.position.z);
   });
-
-  // ── Background scan line ─────────────────────────────────────
-  const scanLine = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 0.3),
-    new THREE.MeshBasicMaterial({
-      color: 0x00ffff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-    })
-  );
-  scanLine.position.z = -5;
-  scene.add(scanLine);
-
-  let scanY = -4;
-  let scanActive = false;
-  let scanNext = 3 + Math.random() * 4;
 
   // ── Idle animation state ─────────────────────────────────────
   let lastFrame = performance.now();
   let spin = 0;
   let nextBlink = 2 + Math.random() * 3;
   let blinkT = 0;
+  let clickAnim = 0;
   let droneMode = 0;
   const cur = { ...poses[0] };
   const tmpColor = new THREE.Color();
@@ -409,54 +329,39 @@ import * as THREE from "three";
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
 
-    spin += vel * 0.0005;
+    // scroll velocity → extra spin, decays
+    spin += vel * 0.00035;
     vel *= 0.9;
 
     const target = samplePose(scrollP);
-    const k = 1 - Math.pow(0.0012, dt);
-    for (const key of ["x", "y", "z", "s", "cam", "glow", "ps", "drone", "shield"]) {
+    const k = 1 - Math.pow(0.0015, dt); // frame-rate independent damp
+    for (const key of ["x", "y", "z", "s", "cam", "glow", "ps"]) {
       cur[key] = lerp(cur[key], target[key], k);
     }
     cur.ry = lerpAngle(cur.ry, target.ry + spin, k);
+    droneMode = lerp(droneMode, target.drone, k * 0.5);
     tmpColor.setHex(target.accent);
     accentMat.emissive.lerp(tmpColor, k);
-    accentMat.emissiveIntensity = lerp(
-      accentMat.emissiveIntensity,
-      2.2 + cur.glow * 1.2 + cur.drone * 0.8 + clickAnim * 2,
-      k
-    );
-    accentLight.color.lerp(tmpColor, k * 0.5);
+    accentMat.emissiveIntensity = lerp(accentMat.emissiveIntensity, 1.6 + cur.glow * 0.9 + droneMode * 0.5, k);
+    keyLight.color.lerp(tmpColor, k * 0.5);
+    underglow.color.lerp(tmpColor, k * 0.5);
 
-    // Shield material color follows accent
-    shieldMat.color.lerp(tmpColor, k * 0.3);
-    shieldMat.opacity = 0.05 + cur.shield * 0.08 + clickAnim * 0.15;
-
+    // mouse parallax
     mouse.x = lerp(mouse.x, mouse.tx, 0.04);
     mouse.y = lerp(mouse.y, mouse.ty, 0.04);
 
+    // idle motion
     bot.position.set(
-      cur.x + mouse.x * 0.3,
+      cur.x + mouse.x * 0.25,
       cur.y + Math.sin(t * 1.4) * 0.14 + mouse.y * -0.12,
       cur.z
     );
-    bot.rotation.y = cur.ry + mouse.x * 0.4;
+    bot.rotation.y = cur.ry + mouse.x * 0.35;
     bot.rotation.z = Math.sin(t * 0.9) * 0.05 + mouse.x * 0.05;
     const sc = cur.s * (MOBILE ? 0.72 : 1);
     bot.scale.setScalar(sc);
 
-    // shield pulse
-    shield.scale.setScalar(1 + Math.sin(t * 3) * 0.05);
-    shield.rotation.y = t * 0.5;
-    shield.rotation.z = t * 0.3;
-
-    // orbit rings spin
-    orbit1.rotation.z = t * 0.8;
-    orbit2.rotation.z = -t * 0.6;
-    orbit1.rotation.x = Math.PI / 2.3 + Math.sin(t * 0.3) * 0.2;
-    orbit2.rotation.x = -Math.PI / 2.7 + Math.cos(t * 0.3) * 0.2;
-
     // drone transformation
-    droneMode = lerp(droneMode, cur.drone, k * 0.5);
     if (droneMode > 0.01) {
       wingL.visible = true;
       wingR.visible = true;
@@ -467,8 +372,8 @@ import * as THREE from "three";
       wingR.scale.setScalar(ds);
       thrusterL.scale.setScalar(ds);
       thrusterR.scale.setScalar(ds);
-      wingL.rotation.z = Math.sin(t * 4) * 0.25 * droneMode;
-      wingR.rotation.z = -Math.sin(t * 4) * 0.25 * droneMode;
+      wingL.rotation.z = Math.sin(t * 4) * 0.2 * droneMode;
+      wingR.rotation.z = -Math.sin(t * 4) * 0.2 * droneMode;
       armL.rotation.x = -Math.PI * 0.5 * droneMode;
       armR.rotation.x = Math.PI * 0.5 * droneMode;
     } else {
@@ -484,7 +389,7 @@ import * as THREE from "three";
     armL.rotation.x += Math.sin(t * 1.6) * 0.1 * (1 - droneMode);
     armR.rotation.x -= Math.sin(t * 1.6) * 0.1 * (1 - droneMode);
     ring.rotation.z = t * 1.5;
-    antTip.scale.setScalar(1 + Math.sin(t * 3) * 0.2);
+    antTip.scale.setScalar(1 + Math.sin(t * 3) * 0.15);
 
     // blink
     nextBlink -= dt;
@@ -502,41 +407,18 @@ import * as THREE from "three";
       eyeR.scale.y = 1;
     }
 
-    // particles drift + color rotation
-    particles.rotation.y = t * 0.02 * cur.ps + spin * 0.3;
-    particles.rotation.x = Math.sin(t * 0.08) * 0.1;
+    // particles drift + scroll-speed response
+    particles.rotation.y = t * 0.03 * cur.ps + spin * 0.4;
+    particles.rotation.x = Math.sin(t * 0.11) * 0.08;
 
-    // shapes drift (multi-color)
+    // floating shapes
     shapes.forEach((mesh) => {
       mesh.rotation.x += mesh.userData.rotSpeed * dt;
       mesh.rotation.y += mesh.userData.rotSpeed * 0.7 * dt;
       mesh.position.y += Math.sin(t * mesh.userData.speed + mesh.userData.phase) * mesh.userData.amp * dt;
-      mesh.position.x += Math.cos(t * mesh.userData.speed * 0.5 + mesh.userData.phase) * mesh.userData.amp * dt * 0.3;
     });
 
-    // explosion particles update
-    if (explosion.visible) {
-      const ePos = expGeo.attributes.position.array;
-      let alive = false;
-      for (let i = 0; i < EXPLOSION_COUNT; i++) {
-        if (expLife[i] <= 0) continue;
-        alive = true;
-        expLife[i] -= dt * 2;
-        ePos[i * 3] += expVel[i * 3] * dt;
-        ePos[i * 3 + 1] += expVel[i * 3 + 1] * dt;
-        ePos[i * 3 + 2] += expVel[i * 3 + 2] * dt;
-        expVel[i * 3 + 1] -= 3 * dt; // gravity
-        if (expLife[i] <= 0) {
-          ePos[i * 3] = 0;
-          ePos[i * 3 + 1] = -100;
-          ePos[i * 3 + 2] = 0;
-        }
-      }
-      expGeo.attributes.position.needsUpdate = true;
-      if (!alive) explosion.visible = false;
-    }
-
-    // scan line (cyan now)
+    // scan line
     scanNext -= dt;
     if (scanNext <= 0 && !scanActive) {
       scanActive = true;
@@ -555,22 +437,24 @@ import * as THREE from "three";
 
     // click animation
     if (clickAnim > 0) {
-      clickAnim -= dt * 2;
+      clickAnim -= dt * 3;
       if (clickAnim < 0) clickAnim = 0;
       const k = Math.max(0, clickAnim);
-      bot.rotation.y += k * 0.6;
-      bot.scale.setScalar(sc * (1 + k * 0.25));
+      bot.rotation.y += k * 0.5;
+      bot.scale.setScalar(sc * (1 + k * 0.15));
+      accentMat.emissiveIntensity = 1.6 + cur.glow * 0.9 + k * 2;
     }
 
-    // background color pulse with multi-hue shifts
-    const pulse = Math.sin(t * 0.8) * 0.025;
-    const hue = (t * 0.1 + scrollP * 0.3) % 1;
-    const bgColor = new THREE.Color().setHSL(hue * 0.1 + 0.05, 0.3, 0.04 + pulse);
-    renderer.setClearColor(bgColor, 0);
+    // background color pulse per section
+    const pulse = Math.sin(t * 0.8) * 0.02;
+    const baseR = 10 + ((cur.accent >> 16) & 255) * 0.008;
+    const baseG = 10 + pulse * 3;
+    const baseB = 10 + pulse * 3;
+    renderer.setClearColor(new THREE.Color(baseR / 255, baseG / 255, baseB / 255), 0);
 
     camera.position.z = lerp(camera.position.z, cur.cam, k);
-    camera.position.x = mouse.x * 0.5;
-    camera.position.y = -mouse.y * 0.3;
+    camera.position.x = mouse.x * 0.4;
+    camera.position.y = -mouse.y * 0.25;
     camera.lookAt(bot.position.x * 0.4, bot.position.y * 0.4, 0);
 
     renderer.render(scene, camera);
