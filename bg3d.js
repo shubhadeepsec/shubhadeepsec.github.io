@@ -108,17 +108,48 @@ import * as THREE from "three";
   underglow.position.set(0, -0.9, 0);
   bot.add(underglow);
 
-  // Drone parts (hidden until transformation)
-  const wingGeo = new THREE.BoxGeometry(2.5, 0.05, 0.6);
-  const wingL = add(wingGeo, accentMat, -1.8, 0, 0);
-  const wingR = add(wingGeo, accentMat, 1.8, 0, 0);
-  wingL.visible = false;
-  wingR.visible = false;
-  const thrusterGeo = new THREE.CylinderGeometry(0.15, 0.1, 0.4, 12);
-  const thrusterL = add(thrusterGeo, accentMat, -1.8, -0.3, 0);
-  const thrusterR = add(thrusterGeo, accentMat, 1.8, -0.3, 0);
-  thrusterL.visible = false;
-  thrusterR.visible = false;
+  // Satellite parts (hidden until transformation)
+  // Solar panels (wings become panels)
+  const panelGeo = new THREE.BoxGeometry(3.5, 0.02, 1.2);
+  const panelMat = new THREE.MeshStandardMaterial({
+    color: 0x1a3a5c,
+    metalness: 0.9,
+    roughness: 0.2,
+    emissive: 0x0066cc,
+    emissiveIntensity: 0.5,
+  });
+  const panelL = add(panelGeo, panelMat, -2.2, 0, 0);
+  const panelR = add(panelGeo, panelMat, 2.2, 0, 0);
+  panelL.visible = false;
+  panelR.visible = false;
+
+  // Satellite body (extends from torso)
+  const satBody = add(new THREE.CylinderGeometry(0.4, 0.4, 1.8, 16), darkMat, 0, 0, 0);
+  satBody.rotation.z = Math.PI / 2;
+  satBody.visible = false;
+
+  // Dish (communication antenna)
+  const dishGroup = new THREE.Group();
+  dishGroup.position.set(0, 0.5, 0.8);
+  const dishGeo = new THREE.SphereGeometry(0.6, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  const dishMat = new THREE.MeshStandardMaterial({
+    color: 0x888888,
+    metalness: 0.95,
+    roughness: 0.1,
+    side: THREE.DoubleSide,
+  });
+  const dish = new THREE.Mesh(dishGeo, dishMat);
+  dish.rotation.x = Math.PI / 2;
+  dishGroup.add(dish);
+  const dishArm = add(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8), darkMat, 0, 0.5, 0.3, dishGroup);
+  dishGroup.visible = false;
+  bot.add(dishGroup);
+
+  // Antenna mast
+  const mast = add(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 8), darkMat, 0, 1.5, -0.5);
+  const mastTip = add(new THREE.SphereGeometry(0.06, 12, 12), accentMat, 0, 2.1, -0.5);
+  mast.visible = false;
+  mastTip.visible = false;
 
   bot.add(headGroup);
   scene.add(bot);
@@ -198,12 +229,12 @@ import * as THREE from "three";
   // p = normalized scroll position of the section center.
   const sectionSel = ["#top", "#about", "#stats", "#skills", "#work", "#contact"];
   const poses = [
-    { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0, drone: 0.0 },  // hero: right side, facing in
-    { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2, drone: 0.2 }, // about: left, turned
-    { x: 0.0, y: 0.6, z: -1.2, ry: Math.PI * 0.5, s: 1.1, cam: 6.3, glow: 1.6, ps: 1.8, drone: 0.4 }, // stats: center, glowing
-    { x: 0.0, y: 1.1, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.2, glow: 1.4, ps: 1.6, drone: 0.6 }, // skills: back turned, particles surge
-    { x: 0.0, y: 0.0, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2, drone: 0.9 }, // work: zoom in, drone mode
-    { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8, drone: 0.3 }, // contact: small, settle
+    { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0, drone: 0.0 },  // hero: bot mode
+    { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2, drone: 0.3 }, // about: partial transform
+    { x: 0.0, y: 0.6, z: -1.2, ry: Math.PI * 0.5, s: 1.1, cam: 6.3, glow: 1.6, ps: 1.8, drone: 0.6 }, // stats: transforming
+    { x: 0.0, y: 1.1, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.2, glow: 1.4, ps: 1.6, drone: 0.8 }, // skills: mostly satellite
+    { x: 0.0, y: 0.3, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2, drone: 1.0 }, // work: full satellite mode
+    { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8, drone: 0.5 }, // contact: partial
   ];
   const accentStops = [0xff7a1a, 0xffb020, 0xff7a1a, 0xff5a1a, 0xff7a1a, 0xffb020];
 
@@ -342,7 +373,7 @@ import * as THREE from "three";
     droneMode = lerp(droneMode, target.drone, k * 0.5);
     tmpColor.setHex(target.accent);
     accentMat.emissive.lerp(tmpColor, k);
-    accentMat.emissiveIntensity = lerp(accentMat.emissiveIntensity, 1.6 + cur.glow * 0.9 + droneMode * 0.5, k);
+    accentMat.emissiveIntensity = lerp(accentMat.emissiveIntensity, 1.6 + cur.glow * 0.9 + droneMode * 0.8, k);
     keyLight.color.lerp(tmpColor, k * 0.5);
     underglow.color.lerp(tmpColor, k * 0.5);
 
@@ -361,26 +392,46 @@ import * as THREE from "three";
     const sc = cur.s * (MOBILE ? 0.72 : 1);
     bot.scale.setScalar(sc);
 
-    // drone transformation
-    if (droneMode > 0.01) {
-      wingL.visible = true;
-      wingR.visible = true;
-      thrusterL.visible = true;
-      thrusterR.visible = true;
-      const ds = droneMode;
-      wingL.scale.setScalar(ds);
-      wingR.scale.setScalar(ds);
-      thrusterL.scale.setScalar(ds);
-      thrusterR.scale.setScalar(ds);
-      wingL.rotation.z = Math.sin(t * 4) * 0.2 * droneMode;
-      wingR.rotation.z = -Math.sin(t * 4) * 0.2 * droneMode;
-      armL.rotation.x = -Math.PI * 0.5 * droneMode;
-      armR.rotation.x = Math.PI * 0.5 * droneMode;
+    // satellite transformation
+    const satMode = droneMode; // renamed for clarity
+    if (satMode > 0.01) {
+      // Hide bot parts, show satellite parts
+      panelL.visible = true;
+      panelR.visible = true;
+      satBody.visible = true;
+      dishGroup.visible = true;
+      mast.visible = true;
+      mastTip.visible = true;
+
+      // Scale satellite parts based on transformation progress
+      panelL.scale.setScalar(satMode);
+      panelR.scale.setScalar(satMode);
+      satBody.scale.setScalar(satMode);
+      dishGroup.scale.setScalar(satMode);
+      mast.scale.setScalar(satMode);
+      mastTip.scale.setScalar(satMode);
+
+      // Animate panels unfolding
+      panelL.rotation.z = Math.sin(t * 2) * 0.1 * satMode;
+      panelR.rotation.z = -Math.sin(t * 2) * 0.1 * satMode;
+
+      // Dish rotates slowly
+      dishGroup.rotation.y = t * 0.5;
+
+      // Antenna mast tip blinks
+      mastTip.scale.setScalar(satMode * (1 + Math.sin(t * 4) * 0.3));
+
+      // Arms fold inward (bot limbs retract)
+      armL.rotation.x = -Math.PI * 0.5 * satMode;
+      armR.rotation.x = Math.PI * 0.5 * satMode;
     } else {
-      wingL.visible = false;
-      wingR.visible = false;
-      thrusterL.visible = false;
-      thrusterR.visible = false;
+      // Hide satellite parts, show bot parts
+      panelL.visible = false;
+      panelR.visible = false;
+      satBody.visible = false;
+      dishGroup.visible = false;
+      mast.visible = false;
+      mastTip.visible = false;
     }
 
     // limbs / head life
