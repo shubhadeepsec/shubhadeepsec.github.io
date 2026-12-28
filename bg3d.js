@@ -1,0 +1,338 @@
+/* VOIDSEC — scroll-driven 3D background entity
+   A stylized bot built from primitives that changes pose, position,
+   scale and glow as you scroll through the page. Pure Three.js, no assets. */
+
+import * as THREE from "three";
+
+(function initBG3D() {
+  "use strict";
+
+  const canvas = document.getElementById("bg3d");
+  if (!canvas) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) return;
+
+  const MOBILE = window.innerWidth <= 768;
+  const DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2);
+
+  // ── Renderer / scene / camera ────────────────────────────────
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a0a0a, 0.055);
+
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
+  camera.position.set(0, 0, 6.4);
+
+  // ── Lights ───────────────────────────────────────────────────
+  scene.add(new THREE.AmbientLight(0x333340, 1.4));
+  const keyLight = new THREE.PointLight(0xff7a1a, 60, 20);
+  keyLight.position.set(3, 4, 4);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0xffb020, 30, 15);
+  rimLight.position.set(-4, 1, -2);
+  scene.add(rimLight);
+
+  // ── Materials ────────────────────────────────────────────────
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0x161616,
+    metalness: 0.85,
+    roughness: 0.35,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({
+    color: 0x0c0c0c,
+    metalness: 0.7,
+    roughness: 0.5,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: 0x1a0d02,
+    emissive: 0xff7a1a,
+    emissiveIntensity: 2.2,
+    metalness: 0.4,
+    roughness: 0.4,
+  });
+
+  // ── The entity: hovering security bot ────────────────────────
+  const bot = new THREE.Group();
+  const headGroup = new THREE.Group();
+
+  const add = (geo, mat, x = 0, y = 0, z = 0, parent = bot) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  };
+
+  // head
+  add(new THREE.BoxGeometry(1.3, 0.9, 0.9), bodyMat, 0, 1.35, 0, headGroup);
+  // visor slit
+  const visor = add(new THREE.BoxGeometry(1.02, 0.3, 0.06), accentMat, 0, 1.38, 0.46, headGroup);
+  // eyes (blink targets)
+  const eyeGeo = new THREE.BoxGeometry(0.14, 0.16, 0.08);
+  const eyeL = add(eyeGeo, accentMat, -0.28, 1.38, 0.5, headGroup);
+  const eyeR = add(eyeGeo, accentMat, 0.28, 1.38, 0.5, headGroup);
+  // antenna + tip
+  add(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), darkMat, 0, 2.15, 0, headGroup);
+  const antTip = add(new THREE.SphereGeometry(0.09, 16, 16), accentMat, 0, 2.44, 0, headGroup);
+  // neck
+  add(new THREE.CylinderGeometry(0.16, 0.2, 0.18, 12), darkMat, 0, 0.82, 0);
+  // torso
+  add(new THREE.BoxGeometry(1.15, 1.05, 0.75), bodyMat, 0, 0.15, 0);
+  // chest core
+  add(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), accentMat, 0, 0.32, 0.4)
+    .rotation.x = Math.PI / 2;
+  // shoulder pads
+  add(new THREE.BoxGeometry(0.35, 0.22, 0.6), darkMat, -0.78, 0.62, 0);
+  add(new THREE.BoxGeometry(0.35, 0.22, 0.6), darkMat, 0.78, 0.62, 0);
+  // arms
+  const armGeo = new THREE.CapsuleGeometry(0.11, 0.55, 6, 12);
+  const armL = add(armGeo, bodyMat, -0.85, 0.15, 0);
+  const armR = add(armGeo, bodyMat, 0.85, 0.15, 0);
+  armL.rotation.z = 0.35;
+  armR.rotation.z = -0.35;
+  add(new THREE.SphereGeometry(0.13, 12, 12), accentMat, -1.05, -0.28, 0);
+  add(new THREE.SphereGeometry(0.13, 12, 12), accentMat, 1.05, -0.28, 0);
+  // hover ring + underglow
+  const ring = add(new THREE.TorusGeometry(0.62, 0.035, 12, 48), accentMat, 0, -0.85, 0);
+  ring.rotation.x = Math.PI / 2;
+  const underglow = new THREE.PointLight(0xff7a1a, 8, 4);
+  underglow.position.set(0, -0.9, 0);
+  bot.add(underglow);
+
+  bot.add(headGroup);
+  scene.add(bot);
+
+  // ── Particle field ───────────────────────────────────────────
+  const isMobile = MOBILE;
+  const COUNT = isMobile ? 350 : 900;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT * 3);
+  const seed = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++) {
+    // shell distribution
+    const r = 3.2 + Math.random() * 7;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i * 3 + 1] = r * Math.cos(phi) * 0.7;
+    pos[i * 3 + 2] = -2 - Math.random() * 8;
+    seed[i] = Math.random() * Math.PI * 2;
+  }
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const particles = new THREE.Points(
+    pGeo,
+    new THREE.PointsMaterial({
+      color: 0xff8a3d,
+      size: isMobile ? 0.035 : 0.05,
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    })
+  );
+  scene.add(particles);
+
+  // ── Scroll poses ─────────────────────────────────────────────
+  // One pose per section: hero, about, skills, work, contact.
+  // p = normalized scroll position of the section center.
+  const sectionSel = ["#top", "#about", "#skills", "#work", "#contact"];
+  const poses = [
+    { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0 },  // hero: right side, facing in
+    { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2 }, // about: left, turned
+    { x: 0.0, y: 1.1, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.2, glow: 1.4, ps: 1.6 }, // skills: back turned, particles surge
+    { x: 0.0, y: 0.0, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2 }, // work: zoom in
+    { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8 }, // contact: small, settle
+  ];
+  const accentStops = [0xff7a1a, 0xffb020, 0xff5a1a, 0xff7a1a, 0xffb020];
+
+  const keys = [];
+  function buildKeys() {
+    keys.length = 0;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    sectionSel.forEach((sel, i) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const center = rect.top + window.scrollY + rect.height / 2;
+      keys.push({ p: Math.min(0.999, Math.max(0.001, center / Math.max(1, max))), pose: poses[i], accent: accentStops[i] });
+    });
+    keys.sort((a, b) => a.p - b.p);
+  }
+  buildKeys();
+  window.addEventListener("resize", buildKeys);
+  window.addEventListener("load", buildKeys);
+  if (window.ScrollTrigger && window.ScrollTrigger.addEventListener) {
+    window.ScrollTrigger.addEventListener("refresh", buildKeys);
+  }
+
+  const ease = (t) => t * t * (3 - 2 * t);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpAngle = (a, b, t) => {
+    let d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  };
+
+  function samplePose(p) {
+    if (!keys.length) return poses[0];
+    if (p <= keys[0].p) return { ...keys[0].pose, accent: keys[0].accent };
+    if (p >= keys[keys.length - 1].p) return { ...keys[keys.length - 1].pose, accent: keys[keys.length - 1].accent };
+    let i = 0;
+    while (i < keys.length - 1 && keys[i + 1].p < p) i++;
+    const a = keys[i];
+    const b = keys[i + 1];
+    const t = ease((p - a.p) / Math.max(0.0001, b.p - a.p));
+    return {
+      x: lerp(a.pose.x, b.pose.x, t),
+      y: lerp(a.pose.y, b.pose.y, t),
+      z: lerp(a.pose.z, b.pose.z, t),
+      ry: lerpAngle(a.pose.ry, b.pose.ry, t),
+      s: lerp(a.pose.s, b.pose.s, t),
+      cam: lerp(a.pose.cam, b.pose.cam, t),
+      glow: lerp(a.pose.glow, b.pose.glow, t),
+      ps: lerp(a.pose.ps, b.pose.ps, t),
+      accent: lerp(a.accent, b.accent, t) | 0,
+    };
+  }
+
+  // ── Input / scroll state ─────────────────────────────────────
+  let scrollP = 0;
+  let vel = 0;
+  let lastY = window.scrollY;
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      scrollP = max > 0 ? y / max : 0;
+      vel = y - lastY;
+      lastY = y;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener("mousemove", (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ── Idle animation state ─────────────────────────────────────
+  let lastFrame = performance.now();
+  let spin = 0;
+  let nextBlink = 2 + Math.random() * 3;
+  let blinkT = 0;
+  const cur = { ...poses[0] };
+  const tmpColor = new THREE.Color();
+
+  function tick() {
+    const now = performance.now();
+    const t = now / 1000;
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+
+    // scroll velocity → extra spin, decays
+    spin += vel * 0.00035;
+    vel *= 0.9;
+
+    const target = samplePose(scrollP);
+    const k = 1 - Math.pow(0.0015, dt); // frame-rate independent damp
+    for (const key of ["x", "y", "z", "s", "cam", "glow", "ps"]) {
+      cur[key] = lerp(cur[key], target[key], k);
+    }
+    cur.ry = lerpAngle(cur.ry, target.ry + spin, k);
+    tmpColor.setHex(target.accent);
+    accentMat.emissive.lerp(tmpColor, k);
+    accentMat.emissiveIntensity = lerp(accentMat.emissiveIntensity, 1.6 + cur.glow * 0.9, k);
+    keyLight.color.lerp(tmpColor, k * 0.5);
+    underglow.color.lerp(tmpColor, k * 0.5);
+
+    // mouse parallax
+    mouse.x = lerp(mouse.x, mouse.tx, 0.04);
+    mouse.y = lerp(mouse.y, mouse.ty, 0.04);
+
+    // idle motion
+    bot.position.set(
+      cur.x + mouse.x * 0.25,
+      cur.y + Math.sin(t * 1.4) * 0.14 + mouse.y * -0.12,
+      cur.z
+    );
+    bot.rotation.y = cur.ry + mouse.x * 0.35;
+    bot.rotation.z = Math.sin(t * 0.9) * 0.05 + mouse.x * 0.05;
+    const sc = cur.s * (MOBILE ? 0.72 : 1);
+    bot.scale.setScalar(sc);
+
+    // limbs / head life
+    headGroup.rotation.y = Math.sin(t * 0.7) * 0.18;
+    headGroup.rotation.x = Math.sin(t * 1.1) * 0.06;
+    armL.rotation.x = Math.sin(t * 1.6) * 0.25;
+    armR.rotation.x = -Math.sin(t * 1.6) * 0.25;
+    ring.rotation.z = t * 1.5;
+    antTip.scale.setScalar(1 + Math.sin(t * 3) * 0.15);
+
+    // blink
+    nextBlink -= dt;
+    if (nextBlink <= 0 && blinkT <= 0) {
+      blinkT = 0.14;
+      nextBlink = 2 + Math.random() * 4;
+    }
+    if (blinkT > 0) {
+      blinkT -= dt;
+      const b = Math.max(0.08, Math.abs(Math.sin((blinkT / 0.14) * Math.PI)));
+      eyeL.scale.y = b;
+      eyeR.scale.y = b;
+    } else {
+      eyeL.scale.y = 1;
+      eyeR.scale.y = 1;
+    }
+
+    // particles drift + scroll-speed response
+    particles.rotation.y = t * 0.03 * cur.ps + spin * 0.4;
+    particles.rotation.x = Math.sin(t * 0.11) * 0.08;
+
+    camera.position.z = lerp(camera.position.z, cur.cam, k);
+    camera.position.x = mouse.x * 0.4;
+    camera.position.y = -mouse.y * 0.25;
+    camera.lookAt(bot.position.x * 0.4, bot.position.y * 0.4, 0);
+
+    renderer.render(scene, camera);
+  }
+
+  let raf = null;
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    tick();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = null;
+    } else if (!raf) {
+      lastFrame = performance.now();
+      loop();
+    }
+  });
+
+  loop();
+})();

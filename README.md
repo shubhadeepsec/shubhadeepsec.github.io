@@ -9,22 +9,22 @@
  ╚═╝      ╚═════╝ ╚═════╝ ╚═╝     ╚═╝     ╚══════╝ ╚═════╝
 ```
 
-### ◈ Cybersecurity Portfolio · Purple Ops Aesthetic
+### ◈ Cybersecurity Portfolio · Black Ops Aesthetic
 
 **Shubhadeep Mahapatra** — Bug bounty hunter · AI security builder · Offensive tooling
 
 <br>
 
-[![Live Site](https://img.shields.io/badge/LIVE-shubhadeepsec.github.io%2Fportfolio-a855f7?style=for-the-badge&logo=github&logoColor=white)](https://shubhadeepsec.github.io/portfolio/)
-[![HTML5](https://img.shields.io/badge/HTML5-0e0a14?style=for-the-badge&logo=html5&logoColor=a855f7)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3-0e0a14?style=for-the-badge&logo=css3&logoColor=a855f7)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-0e0a14?style=for-the-badge&logo=javascript&logoColor=a855f7)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![GSAP](https://img.shields.io/badge/GSAP-0e0a14?style=for-the-badge&logo=greensock&logoColor=a855f7)](https://gsap.com/)
-[![No Build](https://img.shields.io/badge/BUILD-none-07050c?style=for-the-badge&logo=vercel&logoColor=c084fc)](.)
+[![Live Site](https://img.shields.io/badge/LIVE-shubhadeepsec.github.io-ff7a1a?style=for-the-badge&logo=github&logoColor=white)](https://shubhadeepsec.github.io/)
+[![HTML5](https://img.shields.io/badge/HTML5-0a0a0a?style=for-the-badge&logo=html5&logoColor=ff7a1a)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-0a0a0a?style=for-the-badge&logo=css3&logoColor=ff7a1a)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript](https://img.shields.io/badge/JavaScript-0a0a0a?style=for-the-badge&logo=javascript&logoColor=ff7a1a)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![GSAP](https://img.shields.io/badge/GSAP-0a0a0a?style=for-the-badge&logo=greensock&logoColor=ff7a1a)](https://gsap.com/)
+[![No Build](https://img.shields.io/badge/BUILD-none-0a0a0a?style=for-the-badge&logo=vercel&logoColor=ffb066)](.)
 
 <br>
 
-[Resume](./resume.pdf) · [GitHub](https://github.com/malrobust) · [LinkedIn](https://linkedin.com/in/shubhadeep-sec) · [X](https://twitter.com/subhadeepsec)
+[Resume](./resume.pdf) · [GitHub](https://github.com/shubhadeepsec) · [LinkedIn](https://linkedin.com/in/shubhadeep-sec) · [X](https://twitter.com/subhadeepsec)
 
 </div>
 
@@ -47,7 +47,7 @@ A **zero-dependency** personal portfolio — raw HTML, CSS, and JavaScript. No R
 
 | | |
 |---|---|
-| 🟣 **Purple neo-brutalist UI** | Dark surfaces, sharp borders, Syne + IBM Plex Mono |
+| 🟠 **Black & orange UI** | Dark surfaces, sharp borders, Space Grotesk + JetBrains Mono |
 | ⚡ **GSAP motion** | Split text, scroll reveals, pinned horizontal work carousel |
 | 🌀 **Lenis smooth scroll** | Butter-smooth section navigation |
 | 🃏 **Flip project cards** | Hover on desktop · tap on mobile for project details |
@@ -105,7 +105,7 @@ Hosted on **GitHub Pages** from the `main` branch — root folder, no build pipe
 Settings → Pages → Branch: main → / (root) → Save
 ```
 
-Live at → **https://shubhadeepsec.github.io/portfolio/**
+Live at → **https://shubhadeepsec.github.io/**
 
 ---
 

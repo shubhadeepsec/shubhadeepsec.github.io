@@ -8,67 +8,56 @@
   <meta property="og:title" content="Shubhadeep Mahapatra | Cybersecurity Researcher">
   <meta property="og:description" content="Bug bounty hunter & AI security agent builder from Kolkata, India.">
   <meta property="og:type" content="profile">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://shubhadeepsec.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://shubhadeepsec.github.io/og-image.png">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Shubhadeep Mahapatra",
     "jobTitle": "Cybersecurity Researcher",
-    "url": "https://malrobust.github.io/",
+    "knowsAbout": ["Penetration Testing", "Bug Bounty", "Web Exploitation", "OSINT", "AI Security"],
+    "url": "https://shubhadeepsec.github.io/",
     "sameAs": [
-      "https://github.com/malrobust",
+      "https://github.com/shubhadeepsec",
       "https://linkedin.com/in/shubhadeep-sec",
       "https://twitter.com/subhadeepsec",
-      "https://instagram.com/malrobust"
+      "https://instagram.com/malrobust",
+      "https://tryhackme.com/p/malrobust"
     ]
   }
   </script>
 </head>
 <body>
 
-  <!-- Loader -->
-  <div id="loader" class="loading-screen" aria-hidden="false">
-    <div class="loading-header">
-      <span class="loader-title">Shubhadeep.sec</span>
-    </div>
-    <div class="loading-marquee" aria-hidden="true">
-      <div class="loading-marquee__track">
-        <span>Cybersecurity Researcher</span><span>Bug Bounty Hunter</span>
-        <span>AI Security Builder</span><span>Offensive Tooling</span>
-        <span>Cybersecurity Researcher</span><span>Bug Bounty Hunter</span>
-        <span>AI Security Builder</span><span>Offensive Tooling</span>
-      </div>
-    </div>
-    <div id="loaderWrap" class="loading-wrap" role="button" tabindex="0" aria-label="Loading">
-      <div class="loading-hover"></div>
-      <div id="loaderBtn" class="loading-button">
-        <div class="loading-container">
-          <div class="loading-content">
-            <div class="loading-content-in">Loading <span id="loadPct">0</span>%</div>
-          </div>
-          <span class="loading-box"></span>
-        </div>
-        <div class="loading-content2"><span id="loaderLabel">Welcome</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
   <div class="noise" aria-hidden="true"></div>
   <div class="grid-bg" aria-hidden="true"></div>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
   <div class="nav-fade" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <aside class="social-dock" aria-label="Social links">
-    <a href="https://github.com/malrobust" target="_blank" rel="noopener" aria-label="GitHub">
+    <a href="https://github.com/shubhadeepsec" target="_blank" rel="noopener" aria-label="GitHub">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+    </a>
+    <a href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener" aria-label="TryHackMe">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
     </a>
     <a href="https://linkedin.com/in/shubhadeep-sec" target="_blank" rel="noopener" aria-label="LinkedIn">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
@@ -96,6 +85,7 @@
     <section class="landing-section hero" id="top">
       <div class="landing-container hero__inner">
         <div class="hero__content landing-content">
+          <p class="hero__eyebrow"><span class="hero__status"></span>open to security roles &amp; collabs</p>
           <div class="landing-intro">
             <h2>Hello! I'm</h2>
             <h1 class="landing-name">
@@ -105,16 +95,16 @@
           </div>
           <div class="landing-info">
             <h2 class="landing-info-h2">
-              <div class="landing-role-a">A Cybersecurity Researcher</div>
-              <div class="landing-role-b">A Bug Bounty Hunter</div>
+              <div class="landing-role-a">Cybersecurity Researcher</div>
+              <div class="landing-role-b">Bug Bounty Hunter</div>
             </h2>
           </div>
-          <p class="hero__tagline">I break things on purpose — then build tools so others can do it faster.</p>
+          <p class="hero__tagline">Self-taught security researcher from Kolkata — hunting real vulnerabilities through public VDP programs and building AI-powered recon tooling.</p>
           <div class="hero__stats">
-            <div class="hero__stat"><span class="hero__stat-val">Top 5%</span><span class="hero__stat-label">TryHackMe</span></div>
-            <div class="hero__stat"><span class="hero__stat-val">100+</span><span class="hero__stat-label">Labs</span></div>
-            <div class="hero__stat"><span class="hero__stat-val">Active VDP</span><span class="hero__stat-label">Status</span></div>
-            <div class="hero__stat"><span class="hero__stat-val">Web + AI Sec</span><span class="hero__stat-label">Focus</span></div>
+            <div class="hero__stat"><span class="hero__stat-label">TryHackMe</span><span class="hero__stat-val"><a href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener">Top 1% ↗</a></span></div>
+            <div class="hero__stat"><span class="hero__stat-label">Labs completed</span><span class="hero__stat-val">100+</span></div>
+            <div class="hero__stat"><span class="hero__stat-label">VDP status</span><span class="hero__stat-val">Active</span></div>
+            <div class="hero__stat"><span class="hero__stat-label">Focus</span><span class="hero__stat-val">Web + AI Sec</span></div>
           </div>
           <div class="hero__actions">
             <a href="#work" class="btn btn--primary" data-scroll="#work">View Projects</a>
@@ -148,7 +138,10 @@
           <dl class="about__meta">
             <div><dt>Base</dt><dd>Kolkata, India</dd></div>
             <div><dt>Email</dt><dd><a href="mailto:subhadip.sec@gmail.com">subhadip.sec@gmail.com</a></dd></div>
-            <div><dt>GitHub</dt><dd><a href="https://github.com/malrobust" target="_blank" rel="noopener">@malrobust</a></dd></div>
+            <div><dt>GitHub</dt><dd><a href="https://github.com/shubhadeepsec" target="_blank" rel="noopener">@shubhadeepsec</a></dd></div>
+            <div><dt>Focus</dt><dd>Web exploitation · VDP · AI agents</dd></div>
+            <div><dt>Recognition</dt><dd><a href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener">TryHackMe Top 1% ↗</a></dd></div>
+            <div><dt>Status</dt><dd class="about__status"><span class="hero__status"></span>Active researcher</dd></div>
           </dl>
         </aside>
       </div>
@@ -160,14 +153,14 @@
         <h2 class="section__title title">Capabilities</h2>
       </div>
       <div class="skills__bento">
-        <article class="skills__card"><span class="skills__icon">⬡</span><h3>Penetration Testing</h3></article>
-        <article class="skills__card"><span class="skills__icon">◎</span><h3>Bug Bounty / VDP</h3></article>
-        <article class="skills__card"><span class="skills__icon">⟁</span><h3>Web Exploitation</h3></article>
-        <article class="skills__card"><span class="skills__icon">◇</span><h3>OSINT &amp; Recon</h3></article>
-        <article class="skills__card"><span class="skills__icon">◈</span><h3>AI Security Agents</h3></article>
-        <article class="skills__card"><span class="skills__icon">▣</span><h3>Python Tooling</h3></article>
-        <article class="skills__card"><span class="skills__icon">⬢</span><h3>Burp Suite</h3></article>
-        <article class="skills__card"><span class="skills__icon">⬤</span><h3>Linux / Kali</h3></article>
+        <article class="skills__card"><span class="skills__icon">⬡</span><h3>Penetration Testing</h3><span class="skills__tag">offensive</span></article>
+        <article class="skills__card"><span class="skills__icon">◎</span><h3>Bug Bounty / VDP</h3><span class="skills__tag">vdp</span></article>
+        <article class="skills__card"><span class="skills__icon">⟁</span><h3>Web Exploitation</h3><span class="skills__tag">owasp</span></article>
+        <article class="skills__card"><span class="skills__icon">◇</span><h3>OSINT &amp; Recon</h3><span class="skills__tag">osint</span></article>
+        <article class="skills__card"><span class="skills__icon">◈</span><h3>AI Security Agents</h3><span class="skills__tag">llm</span></article>
+        <article class="skills__card"><span class="skills__icon">▣</span><h3>Python Tooling</h3><span class="skills__tag">python</span></article>
+        <article class="skills__card"><span class="skills__icon">⬢</span><h3>Burp Suite</h3><span class="skills__tag">proxy</span></article>
+        <article class="skills__card"><span class="skills__icon">⬤</span><h3>Linux / Kali</h3><span class="skills__tag">cli</span></article>
       </div>
     </section>
 
@@ -182,82 +175,49 @@
 
     <section class="work-section section" id="work">
       <div class="work-container section__wrap">
-        <h2 class="work-heading title">My <span>Work</span></h2>
+        <div class="work-head">
+          <span class="section__idx">[03]</span>
+          <h2 class="work-heading title">My <span>Work</span></h2>
+        </div>
         <div class="work-viewport">
           <div class="work-flex">
             <article class="work-box" tabindex="0">
               <div class="work-box__inner">
                 <div class="work-box__face work-box__face--front">
-                  <div class="work-box__media"><img src="images/iris.png" alt="IRIS screenshot" loading="lazy"></div>
+                  <div class="work-box__media"><img src="images/breakbot-cover.svg" alt="BreakBot cover art" loading="lazy"></div>
                   <div class="work-box__front-meta">
                     <span class="work-box__num">01</span>
-                    <h3>IRIS</h3>
+                    <h3>BREAKBOT</h3>
                     <span class="work-box__hint">Tap for details</span>
                   </div>
                 </div>
                 <div class="work-box__face work-box__face--back">
-                  <span class="work-box__tag">shipped · v0.1.0</span>
-                  <h3>IRIS</h3>
-                  <p>Intelligent Reconnaissance &amp; Intelligence System — AI-powered OSINT automation for researchers.</p>
-                  <ul class="work-box__tech"><li>Python</li><li>LLMs</li><li>OSINT</li><li>CLI</li></ul>
-                  <a href="https://github.com/shubhadeepsec/IRIS" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
+                  <span class="work-box__tag">education · OWASP LLM Top 10</span>
+                  <h3>BREAKBOT</h3>
+                  <p>Deliberately vulnerable AI chatbot for learning AI security — 13 hands-on levels covering the OWASP Top 10 for LLM Applications. Runs fully locally with Ollama.</p>
+                  <ul class="work-box__points"><li>13 interactive exploitation levels</li><li>Local LLM via Ollama, zero cloud</li><li>Server-side flag checking + solved pages</li></ul>
+                  <ul class="work-box__tech"><li>Python</li><li>Flask</li><li>Ollama</li><li>Docker</li></ul>
+                  <a href="https://github.com/shubhadeepsec/BreakBot" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
                 </div>
               </div>
             </article>
             <article class="work-box" tabindex="0">
               <div class="work-box__inner">
                 <div class="work-box__face work-box__face--front">
-                  <div class="work-box__media"><div class="work-box__placeholder">ORIGAMI</div></div>
+                  <div class="work-box__media"><img src="images/alert-correlate-cover.svg" alt="alert-correlate cover art" loading="lazy"></div>
                   <div class="work-box__front-meta">
                     <span class="work-box__num">02</span>
-                    <h3>ORIGAMI</h3>
+                    <h3>ALERT-CORRELATE</h3>
                     <span class="work-box__hint">Tap for details</span>
                   </div>
                 </div>
                 <div class="work-box__face work-box__face--back">
-                  <span class="work-box__tag">open source</span>
-                  <h3>ORIGAMI</h3>
-                  <p>Offensive security tooling for streamlined recon and exploitation workflows.</p>
-                  <ul class="work-box__tech"><li>Python</li><li>Automation</li></ul>
-                  <a href="https://github.com/malrobust/ORIGAMI" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
-                </div>
-              </div>
-            </article>
-            <article class="work-box" tabindex="0">
-              <div class="work-box__inner">
-                <div class="work-box__face work-box__face--front">
-                  <div class="work-box__media"><div class="work-box__placeholder">SMAUG</div></div>
-                  <div class="work-box__front-meta">
-                    <span class="work-box__num">03</span>
-                    <h3>SMAUG</h3>
-                    <span class="work-box__hint">Tap for details</span>
-                  </div>
-                </div>
-                <div class="work-box__face work-box__face--back">
-                  <span class="work-box__tag">tooling</span>
-                  <h3>SMAUG</h3>
-                  <p>Security automation pipeline for repeatable offensive testing.</p>
-                  <ul class="work-box__tech"><li>Python</li><li>CLI</li></ul>
-                  <a href="https://github.com/malrobust/SMAUG" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
-                </div>
-              </div>
-            </article>
-            <article class="work-box" tabindex="0">
-              <div class="work-box__inner">
-                <div class="work-box__face work-box__face--front">
-                  <div class="work-box__media"><div class="work-box__placeholder">PHANTOM</div></div>
-                  <div class="work-box__front-meta">
-                    <span class="work-box__num">04</span>
-                    <h3>PHANTOM</h3>
-                    <span class="work-box__hint">Tap for details</span>
-                  </div>
-                </div>
-                <div class="work-box__face work-box__face--back">
-                  <span class="work-box__tag">in dev</span>
-                  <h3>PHANTOM</h3>
-                  <p>Next-gen security agent — autonomous recon and analysis, work in progress.</p>
-                  <ul class="work-box__tech"><li>Python</li><li>AI Agents</li></ul>
-                  <a href="https://github.com/malrobust" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
+                  <span class="work-box__tag">detection · Wazuh</span>
+                  <h3>ALERT-CORRELATE</h3>
+                  <p>Deterministic alert correlation engine for Wazuh — reduces thousands of noisy alerts into a small set of ATT&amp;CK-mapped incidents. No ML, no black box.</p>
+                  <ul class="work-box__points"><li>JSON export or live Wazuh API ingest</li><li>Auditable Python correlation rules</li><li>ATT&amp;CK-mapped incident output</li></ul>
+                  <ul class="work-box__tech"><li>Python</li><li>Wazuh</li><li>Docker</li><li>CI</li></ul>
+                  <a href="https://github.com/shubhadeepsec/alert-correlate" target="_blank" rel="noopener" class="work-box__link">Repository ↗</a>
                 </div>
               </div>
             </article>
@@ -266,24 +226,9 @@
       </div>
     </section>
 
-    <section class="journey journey-section section" id="journey">
-      <div class="section__head">
-        <span class="section__idx">[04]</span>
-        <h2 class="section__title title">Journey</h2>
-      </div>
-      <div class="journey__wrap">
-        <div class="journey__track" aria-hidden="true"><div class="journey__track-fill"></div></div>
-        <ol class="journey__list">
-          <li class="journey__item"><span class="journey__phase">01</span><div class="journey__body"><div class="journey__top"><h3>Security Foundations</h3><time>2023</time></div><p>Networking, Linux administration, and core security principles from scratch.</p></div></li>
-          <li class="journey__item"><span class="journey__phase">02</span><div class="journey__body"><div class="journey__top"><h3>Offensive Security</h3><time>2024</time></div><p>Structured pentesting methodology, 100+ labs, TryHackMe top 5%.</p></div></li>
-          <li class="journey__item journey__item--active"><span class="journey__phase">03</span><div class="journey__body"><div class="journey__top"><h3>Live Research</h3><time>2025 — Now</time></div><p>Active VDP hunting, web exploitation, and real-world vulnerability research.</p></div></li>
-          <li class="journey__item journey__item--active"><span class="journey__phase">04</span><div class="journey__body"><div class="journey__top"><h3>AI + Tooling</h3><time>Ongoing</time></div><p>Building IRIS and autonomous agents for recon &amp; intelligence workflows.</p></div></li>
-        </ol>
-      </div>
-    </section>
-
     <section class="contact contact-section section" id="contact">
       <h2 class="contact-name title">Shubhadeep Mahapatra</h2>
+      <p class="contact__pitch">Currently hunting on public VDP programs. Open to security engineering roles, freelance pentest engagements, and research collabs — fastest reply via email.</p>
       <div class="contact__grid">
         <div class="contact__terminal contact-block">
           <div class="contact__term-bar"><span>secure_comms.exe</span></div>
@@ -298,8 +243,9 @@
         <div class="contact__links contact-block">
           <h3>Direct channels</h3>
           <a href="mailto:subhadip.sec@gmail.com"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>subhadip.sec@gmail.com</a>
-          <a href="https://github.com/malrobust" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+          <a href="https://github.com/shubhadeepsec" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
           <a href="https://linkedin.com/in/shubhadeep-sec" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.114 20.452H3.56V9h3.554v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
+          <a href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>TryHackMe — Top 1%</a>
           <a href="https://twitter.com/subhadeepsec" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a>
           <a href="https://instagram.com/malrobust" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>Instagram</a>
         </div>
@@ -309,6 +255,7 @@
 
   <footer class="footer">
     <p>Designed &amp; built by Shubhadeep Mahapatra</p>
+    <p class="footer__meta">stack: html · css · js — gsap · lenis — no build</p>
     <p>© <span id="year"></span> · Shubhadeep Mahapatra</p>
   </footer>
 
@@ -316,5 +263,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="script.js" defer></script>
+  <script type="module" src="bg3d.js"></script>
 </body>
 </html>
