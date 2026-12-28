@@ -1,6 +1,6 @@
-/* VOIDSEC — scroll-driven 3D background entity
-   A stylized bot built from primitives that changes pose, position,
-   scale and glow as you scroll through the page. Pure Three.js, no assets. */
+/* VOIDSEC — interactive 3D background entity
+   Bot/satellite that talks, reacts to clicks, and responds to commands.
+   Speech bubbles, mood system, contextual dialogue per section. */
 
 import * as THREE from "three";
 
@@ -41,6 +41,93 @@ import * as THREE from "three";
   const rimLight = new THREE.PointLight(0xffb020, 30, 15);
   rimLight.position.set(-4, 1, -2);
   scene.add(rimLight);
+
+  // ── Speech bubble system ────────────────────────────────────
+  const speechBubble = document.getElementById("botSpeech");
+
+  const botMessages = {
+    hero: [
+      "Hello! I'm VOID-1, your security assistant",
+      "Scroll to see me transform into a satellite",
+      "Click me to see what I can do",
+      "Top 1% on TryHackMe — not bad, huh?",
+    ],
+    about: [
+      "I break things so others can build better",
+      "Bug bounty hunting is my cardio",
+      "VDP programs are my playground",
+    ],
+    stats: [
+      "Top 1% — that's not a typo",
+      "100+ labs completed, and counting",
+      "TryHackMe profile: tryhackme.com/p/malrobust",
+    ],
+    skills: [
+      "I know Python, Bash, and how to break things",
+      "OWASP Top 10 is my bedtime reading",
+      "LLM security is the future — I'm building for it",
+    ],
+    work: [
+      "Satellite mode activated — scanning for projects",
+      "BreakBot: 13 OWASP LLM levels, fully local",
+      "alert-correlate: 3247 alerts → 47 incidents",
+      "These aren't just projects, they're weapons",
+    ],
+    contact: [
+      "Ready to work together? Let's talk security",
+      "Email: subhadip.sec@gmail.com",
+      "Or just click the terminal and type 'help'",
+    ],
+    idle: [
+      "*beeps* Did someone say security?",
+      "*whirs* I'm always watching (defensively)",
+      "*clicks* That button does nothing, but I do",
+      "*hums* Frequency 440Hz... just kidding, I'm a bot",
+    ],
+    click: [
+      "*beep* Did you need something?",
+      "*whir* Transformation sequence initiated",
+      "*click* That's a nice click you got there",
+      "*scan* Analyzing your cursor... just kidding",
+    ],
+    satellite: [
+      "Satellite mode: orbital scan complete",
+      "Solar panels: 100% efficient (probably)",
+      "Dish alignment: optimal for communication",
+      "I'm basically a spy satellite now",
+    ],
+  };
+
+  let currentSection = "hero";
+  let lastMessageTime = 0;
+  const messageCooldown = 3000; // 3 seconds between messages
+
+  function showMessage(text, duration = 4000) {
+    const now = Date.now();
+    if (now - lastMessageTime < messageCooldown) return;
+    lastMessageTime = now;
+
+    speechBubble.textContent = text;
+    speechBubble.style.opacity = "1";
+    speechBubble.style.transform = "translateY(0)";
+
+    // Position bubble near bot
+    const rect = canvas.getBoundingClientRect();
+    const botScreenX = (bot.position.x * 0.5 + 0.5) * rect.width;
+    const botScreenY = (0.5 - bot.position.y * 0.3) * rect.height;
+    speechBubble.style.left = `${Math.min(Math.max(botScreenX + 50, 20), window.innerWidth - 300)}px`;
+    speechBubble.style.top = `${Math.min(Math.max(botScreenY - 40, 100), window.innerHeight - 150)}px`;
+
+    setTimeout(() => {
+      speechBubble.style.opacity = "0";
+      speechBubble.style.transform = "translateY(10px)";
+    }, duration);
+  }
+
+  function getRandomMessage(category) {
+    const msgs = botMessages[category] || botMessages.idle;
+    return msgs[Math.floor(Math.random() * msgs.length)];
+  }
 
   // ── Materials ────────────────────────────────────────────────
   const bodyMat = new THREE.MeshStandardMaterial({
@@ -228,6 +315,7 @@ import * as THREE from "three";
   // One pose per section: hero, about, stats, skills, work, contact.
   // p = normalized scroll position of the section center.
   const sectionSel = ["#top", "#about", "#stats", "#skills", "#work", "#contact"];
+  const sectionNames = ["hero", "about", "stats", "skills", "work", "contact"];
   const poses = [
     { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0, drone: 0.0 },  // hero: bot mode
     { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2, drone: 0.3 }, // about: partial transform
@@ -248,7 +336,12 @@ import * as THREE from "three";
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const center = rect.top + window.scrollY + rect.height / 2;
-      keys.push({ p: Math.min(0.999, Math.max(0.001, center / Math.max(1, max))), pose: poses[i], accent: accentStops[i] });
+      keys.push({ 
+        p: Math.min(0.999, Math.max(0.001, center / Math.max(1, max))), 
+        pose: poses[i], 
+        accent: accentStops[i],
+        section: sectionNames[i]
+      });
     });
     keys.sort((a, b) => a.p - b.p);
   }
@@ -269,9 +362,9 @@ import * as THREE from "three";
   };
 
   function samplePose(p) {
-    if (!keys.length) return poses[0];
-    if (p <= keys[0].p) return { ...keys[0].pose, accent: keys[0].accent };
-    if (p >= keys[keys.length - 1].p) return { ...keys[keys.length - 1].pose, accent: keys[keys.length - 1].accent };
+    if (!keys.length) return { ...poses[0], accent: accentStops[0], section: sectionNames[0] };
+    if (p <= keys[0].p) return { ...keys[0].pose, accent: keys[0].accent, section: keys[0].section };
+    if (p >= keys[keys.length - 1].p) return { ...keys[keys.length - 1].pose, accent: keys[keys.length - 1].accent, section: keys[keys.length - 1].section };
     let i = 0;
     while (i < keys.length - 1 && keys[i + 1].p < p) i++;
     const a = keys[i];
@@ -288,6 +381,7 @@ import * as THREE from "three";
       ps: lerp(a.pose.ps, b.pose.ps, t),
       drone: lerp(a.pose.drone, b.pose.drone, t),
       accent: lerp(a.accent, b.accent, t) | 0,
+      section: t < 0.5 ? a.section : b.section,
     };
   }
 
@@ -339,9 +433,26 @@ import * as THREE from "three";
   });
 
   // ── Click interaction ───────────────────────────────────────
-  canvas.addEventListener("click", () => {
+  canvas.addEventListener("click", (e) => {
     clickAnim = 1;
+    showMessage(getRandomMessage("click"), 3000);
   });
+
+  // ── Scroll interaction ─────────────────────────────────────
+  let lastScrollP = 0;
+  window.addEventListener("scroll", () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const newP = max > 0 ? window.scrollY / max : 0;
+    if (Math.abs(newP - lastScrollP) > 0.05) {
+      const target = samplePose(newP);
+      if (target.section !== currentSection) {
+        currentSection = target.section;
+        showMessage(getRandomMessage(target.section), 3500);
+      }
+      lastScrollP = newP;
+    }
+  }, { passive: true });
 
   // ── Idle animation state ─────────────────────────────────────
   let lastFrame = performance.now();
@@ -350,6 +461,8 @@ import * as THREE from "three";
   let blinkT = 0;
   let clickAnim = 0;
   let droneMode = 0;
+  let lastIdleMessage = 0;
+  const idleMessageInterval = 15000; // 15 seconds
   const cur = { ...poses[0] };
   const tmpColor = new THREE.Color();
   const bgBase = new THREE.Color(0x0a0a0a);
@@ -381,6 +494,12 @@ import * as THREE from "three";
     mouse.x = lerp(mouse.x, mouse.tx, 0.04);
     mouse.y = lerp(mouse.y, mouse.ty, 0.04);
 
+    // idle message (every 15s if no interaction)
+    if (t * 1000 - lastIdleMessage > idleMessageInterval && !speechBubble.style.opacity) {
+      lastIdleMessage = t * 1000;
+      showMessage(getRandomMessage("idle"), 3000);
+    }
+
     // idle motion
     bot.position.set(
       cur.x + mouse.x * 0.25,
@@ -394,6 +513,13 @@ import * as THREE from "three";
 
     // satellite transformation
     const satMode = droneMode; // renamed for clarity
+    if (satMode > 0.5) {
+      // Full satellite mode - show satellite messages occasionally
+      if (Math.random() < 0.005 && !speechBubble.style.opacity) {
+        showMessage(getRandomMessage("satellite"), 3000);
+      }
+    }
+
     if (satMode > 0.01) {
       // Hide bot parts, show satellite parts
       panelL.visible = true;
