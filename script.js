@@ -94,6 +94,49 @@
     });
   }
 
+  // ── Preloader ────────────────────────────────────────────────
+  function initPreloader() {
+    const pre = document.getElementById("preloader");
+    const line = document.getElementById("preLine");
+    if (!pre || !line) {
+      runInitialFX();
+      return;
+    }
+    if (REDUCED || typeof gsap === "undefined") {
+      pre.remove();
+      runInitialFX();
+      return;
+    }
+
+    pre.classList.add("preloader--active");
+
+    const lines = [
+      "$ ./voidsec --init",
+      "> mounting kernel modules ... ok",
+      "> loading exploit db ... ok",
+      "> establishing tunnel ... ok",
+      "> welcome, guest",
+    ];
+
+    let i = 0;
+    const step = () => {
+      if (i < lines.length) {
+        line.textContent += (i ? "\n" : "") + lines[i];
+        i++;
+        setTimeout(step, i === lines.length ? 400 : 160);
+      } else {
+        setTimeout(() => {
+          pre.classList.add("preloader--done");
+          setTimeout(() => {
+            pre.remove();
+            runInitialFX();
+          }, 650);
+        }, 250);
+      }
+    };
+    step();
+  }
+
   // ── Initial FX (hero on enter) ────────────────────────────────
   function runInitialFX() {
     const main = document.getElementById("main");
@@ -276,27 +319,6 @@
     revealEach(".contact__cta-wrap", { start: "top 82%", y: 36 });
     revealEach(".footer", { start: "top 94%", y: 28, duration: 0.6 });
 
-    if (window.innerWidth > 768) {
-      const calcX = () => {
-        const track = document.querySelector(".work-flex");
-        const viewport = document.querySelector(".work-viewport");
-        if (!track || !viewport) return 0;
-        return Math.max(0, track.scrollWidth - viewport.clientWidth);
-      };
-
-      gsap.set(".work-flex", { x: 0 });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".work-section", start: "top top",
-          end: () => `+=${calcX()}`,
-          scrub: 1, pin: true, pinSpacing: true,
-          anticipatePin: 1, invalidateOnRefresh: true,
-        },
-      });
-      tl.to(".work-flex", { x: () => -calcX(), ease: "none" });
-    }
-
     gsap.timeline({
       scrollTrigger: { trigger: ".contact-section", start: "top 78%", toggleActions: "play none none reverse" },
     })
@@ -341,9 +363,10 @@
     if (!form || !input || !body) return;
 
     const cmds = {
-      help: () => "help · whoami · projects · skills · github · thm · linkedin · email · resume · clear",
+      help: () => "help · whoami · projects · skills · writeups · github · thm · linkedin · email · resume · clear",
       whoami: () => "Shubhadeep Mahapatra — Cybersecurity Researcher",
       projects: () => "BREAKBOT · ALERT-CORRELATE — jump to #work",
+      writeups: () => "https://tryhackme.com/p/malrobust — room walkthroughs",
       skills: () => "pentest · vdp · web exploitation · osint · ai agents · python · burp · kali",
       github: () => "https://github.com/shubhadeepsec",
       thm: () => "https://tryhackme.com/p/malrobust — Top 1%",
@@ -450,16 +473,29 @@
     });
   }
 
-  // ── Cursor trail glow ───────────────────────────────────────
+  // ── Cursor glow + reticle ───────────────────────────────────
   function initCursorGlow() {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    if (REDUCED || window.matchMedia("(pointer: coarse)").matches) return;
+
     const cursor = document.createElement("div");
     cursor.className = "cursor-glow";
     document.body.appendChild(cursor);
+
+    const reticle = document.createElement("div");
+    reticle.className = "cursor-reticle";
+    document.body.appendChild(reticle);
+    document.body.classList.add("has-custom-cursor");
+
+    const interactive = "a, button, .work-box, input, .header__link, .skills__card";
+    document.addEventListener("mouseover", (e) => {
+      reticle.classList.toggle("is-active", !!e.target.closest(interactive));
+    });
+
     let x = 0, y = 0, tx = 0, ty = 0;
     document.addEventListener("mousemove", (e) => {
       x = e.clientX;
       y = e.clientY;
+      reticle.style.transform = `translate(${x}px, ${y}px)`;
     });
     const tick = () => {
       tx += (x - tx) * 0.12;
@@ -480,7 +516,7 @@
     initMobileMenu();
     initMagneticButtons();
     initCursorGlow();
-    runInitialFX();
+    initPreloader();
   }
 
   if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {

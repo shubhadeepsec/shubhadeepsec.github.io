@@ -17,16 +17,8 @@
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    }
-  }
-  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,6 +45,10 @@
   <div class="nav-fade" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner" id="preLine"></div><span class="preloader__caret">▊</span>
+  </div>
+
   <aside class="social-dock" aria-label="Social links">
     <a href="https://github.com/shubhadeepsec" target="_blank" rel="noopener" aria-label="GitHub">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
@@ -75,9 +71,10 @@
     <a href="#" class="header__logo"><span class="header__logo-mark">◈</span>Shubhadeep<span class="header__logo-dim">.sec</span></a>
     <nav class="header__nav" aria-label="Primary">
       <a href="#about" class="header__link" data-scroll="#about">About</a>
-      <a href="#stats" class="header__link" data-scroll="#stats">Stats</a>
       <a href="#skills" class="header__link" data-scroll="#skills">Skills</a>
+      <a href="#stats" class="header__link" data-scroll="#stats">Stats</a>
       <a href="#work" class="header__link" data-scroll="#work">Work</a>
+      <a href="#writeups" class="header__link" data-scroll="#writeups">Writeups</a>
       <a href="#contact" class="header__link" data-scroll="#contact">Contact</a>
     </nav>
     <div class="header__actions">
@@ -160,18 +157,28 @@
 
     <section class="skills skills-section section" id="skills">
       <div class="section__head">
-        <span class="section__idx">[04]</span>
+        <span class="section__idx">[02]</span>
         <h2 class="section__title title">Capabilities</h2>
       </div>
-      <div class="skills__bento">
-        <article class="skills__card"><span class="skills__icon">⬡</span><h3>Penetration Testing</h3><span class="skills__tag">offensive</span></article>
-        <article class="skills__card"><span class="skills__icon">◎</span><h3>Bug Bounty / VDP</h3><span class="skills__tag">vdp</span></article>
-        <article class="skills__card"><span class="skills__icon">⟁</span><h3>Web Exploitation</h3><span class="skills__tag">owasp</span></article>
-        <article class="skills__card"><span class="skills__icon">◇</span><h3>OSINT &amp; Recon</h3><span class="skills__tag">osint</span></article>
-        <article class="skills__card"><span class="skills__icon">◈</span><h3>AI Security Agents</h3><span class="skills__tag">llm</span></article>
-        <article class="skills__card"><span class="skills__icon">▣</span><h3>Python Tooling</h3><span class="skills__tag">python</span></article>
-        <article class="skills__card"><span class="skills__icon">⬢</span><h3>Burp Suite</h3><span class="skills__tag">proxy</span></article>
-        <article class="skills__card"><span class="skills__icon">⬤</span><h3>Linux / Kali</h3><span class="skills__tag">cli</span></article>
+      <div class="skills__groups">
+        <div class="skills__group">
+          <h3 class="skills__group-label">offensive</h3>
+          <div class="skills__bento">
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/portswigger/ff7a1a" alt="Burp Suite" loading="lazy"><h3>Burp Suite</h3><span class="skills__tag">intercept · proxy</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/metasploit/ff7a1a" alt="Metasploit" loading="lazy"><h3>Metasploit</h3><span class="skills__tag">exploitation</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/wireshark/ff7a1a" alt="Wireshark" loading="lazy"><h3>Wireshark</h3><span class="skills__tag">pcap analysis</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/linux/ff7a1a" alt="Kali Linux" loading="lazy"><h3>Kali Linux</h3><span class="skills__tag">cli environment</span></article>
+          </div>
+        </div>
+        <div class="skills__group">
+          <h3 class="skills__group-label">build &amp; defend</h3>
+          <div class="skills__bento">
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/python/ff7a1a" alt="Python" loading="lazy"><h3>Python</h3><span class="skills__tag">tooling · automation</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/javascript/ff7a1a" alt="JavaScript" loading="lazy"><h3>JavaScript</h3><span class="skills__tag">web · extensions</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/docker/ff7a1a" alt="Docker" loading="lazy"><h3>Docker</h3><span class="skills__tag">containers</span></article>
+            <article class="skills__card"><img class="skills__icon-img" src="https://cdn.simpleicons.org/ollama/ff7a1a" alt="Ollama" loading="lazy"><h3>Ollama / LLMs</h3><span class="skills__tag">local ai agents</span></article>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -206,7 +213,7 @@
     <section class="work-section section" id="work">
       <div class="work-container section__wrap">
         <div class="work-head">
-          <span class="section__idx">[05]</span>
+          <span class="section__idx">[04]</span>
           <h2 class="work-heading title">My <span>Work</span></h2>
         </div>
         <div class="work-viewport">
@@ -258,9 +265,31 @@
       </div>
     </section>
 
+    <section class="writeups section" id="writeups">
+      <div class="section__head">
+        <span class="section__idx">[05]</span>
+        <h2 class="section__title title">Writeups &amp; Research</h2>
+      </div>
+      <p class="writeups__sub">Deep dives into bugs I've found, rooms I've broken, and tools I've built — because shipping code isn't the same as explaining why it works.</p>
+      <div class="writeups__grid">
+        <a class="writeups__card" href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener">
+          <span class="writeups__tag">tryhackme · top 1%</span>
+          <h3>Room Writeups</h3>
+          <p>Walkthroughs and methodology notes from 100+ completed rooms — web exploitation, privesc, OSINT, and crypto fundamentals.</p>
+          <span class="writeups__cta">View profile ↗</span>
+        </a>
+        <a class="writeups__card" href="https://github.com/shubhadeepsec" target="_blank" rel="noopener">
+          <span class="writeups__tag">github · public repos</span>
+          <h3>Tool Documentation</h3>
+          <p>Architecture notes and READMEs for BREAKBOT and alert-correlate — how the AI agent pipeline and correlation engine actually work under the hood.</p>
+          <span class="writeups__cta">Browse repos ↗</span>
+        </a>
+      </div>
+    </section>
+
     <section class="contact contact-section section" id="contact">
       <h2 class="contact-name title">Shubhadeep Mahapatra</h2>
-      <p class="contact__pitch">Currently hunting on public VDP programs. Open to security engineering roles, freelance pentest engagements, and research collabs — fastest reply via email.</p>
+      <p class="contact__pitch">Currently hunting on public VDP programs. Open to security engineering, pentest, blue team, and AI security roles — Kolkata-based, remote-friendly. Fastest reply via email or the terminal below.</p>
       <div class="contact__cta-wrap">
         <a href="mailto:subhadip.sec@gmail.com" class="btn btn--primary btn--pulse">Let's work together</a>
       </div>
