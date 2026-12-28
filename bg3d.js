@@ -1,7 +1,7 @@
-/* VOIDSEC — chibi anime 3D background character
-   Stylized anime character built from primitives.
-   Big head, large eyes, hair, simple body. Scroll-driven poses.
-   Pure Three.js, no assets, no interactivity. */
+/* VOIDSEC — Ultron-style 3D background robot
+   Menacing angular AI robot built from primitives.
+   Metallic body, glowing red eyes, exposed core, sharp features.
+   Scroll-driven poses. Pure Three.js, no assets, no interactivity. */
 
 import * as THREE from "three";
 
@@ -36,157 +36,182 @@ import * as THREE from "three";
 
   // ── Lights ───────────────────────────────────────────────────
   scene.add(new THREE.AmbientLight(0x333340, 1.4));
-  const keyLight = new THREE.PointLight(0xff7a1a, 60, 20);
+  const keyLight = new THREE.PointLight(0xff3333, 60, 20);
   keyLight.position.set(3, 4, 4);
   scene.add(keyLight);
-  const rimLight = new THREE.PointLight(0xffb020, 30, 15);
+  const rimLight = new THREE.PointLight(0xff6666, 30, 15);
   rimLight.position.set(-4, 1, -2);
   scene.add(rimLight);
 
   // ── Materials ────────────────────────────────────────────────
-  const skinMat = new THREE.MeshStandardMaterial({
-    color: 0xffd4b8,
-    metalness: 0.1,
-    roughness: 0.8,
+  const metalMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2a2e,
+    metalness: 0.95,
+    roughness: 0.2,
   });
-  const hairMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1a1a,
-    metalness: 0.6,
-    roughness: 0.4,
+  const darkMetalMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a1e,
+    metalness: 0.9,
+    roughness: 0.3,
+  });
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: 0x4a4a4e,
+    metalness: 1.0,
+    roughness: 0.1,
   });
   const eyeMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1a2e,
-    emissive: 0xff7a1a,
-    emissiveIntensity: 1.5,
+    color: 0x330000,
+    emissive: 0xff0000,
+    emissiveIntensity: 3.0,
     metalness: 0.3,
     roughness: 0.5,
   });
-  const pupilMat = new THREE.MeshBasicMaterial({
-    color: 0x0a0a0a,
-  });
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1a2e,
-    metalness: 0.7,
-    roughness: 0.5,
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0x1a0000,
+    emissive: 0xff0000,
+    emissiveIntensity: 2.5,
+    metalness: 0.5,
+    roughness: 0.4,
   });
   const accentMat = new THREE.MeshStandardMaterial({
     color: 0x1a0d02,
-    emissive: 0xff7a1a,
+    emissive: 0xff3333,
     emissiveIntensity: 2.2,
     metalness: 0.4,
     roughness: 0.4,
   });
 
-  // ── Chibi Anime Character ───────────────────────────────────
-  const character = new THREE.Group();
+  // ── Ultron-style Robot ───────────────────────────────────────
+  const robot = new THREE.Group();
   const headGroup = new THREE.Group();
 
-  const add = (geo, mat, x = 0, y = 0, z = 0, parent = character) => {
+  const add = (geo, mat, x = 0, y = 0, z = 0, parent = robot) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     parent.add(m);
     return m;
   };
 
-  // ── Body (small, chibi proportions) ─────────────────────────
-  // Torso
-  add(new THREE.CapsuleGeometry(0.45, 0.6, 8, 16), bodyMat, 0, 0.8, 0);
-  // Legs (short)
-  const legGeo = new THREE.CapsuleGeometry(0.12, 0.3, 6, 12);
-  add(legGeo, bodyMat, -0.2, 0.2, 0);
-  add(legGeo, bodyMat, 0.2, 0.2, 0);
-  // Shoes
-  const shoeGeo = new THREE.BoxGeometry(0.25, 0.15, 0.4);
-  add(shoeGeo, darkMatSafe(), -0.2, 0.05, 0.1);
-  add(shoeGeo, darkMatSafe(), 0.2, 0.05, 0.1);
+  // ── Body (angular, menacing) ────────────────────────────────
+  // Torso (angular box)
+  add(new THREE.BoxGeometry(0.9, 1.1, 0.6), metalMat, 0, 1.0, 0);
+  // Chest plate (slanted)
+  const chest = add(new THREE.BoxGeometry(0.8, 0.5, 0.1), chromeMat, 0, 1.2, 0.35);
+  chest.rotation.x = 0.2;
+  // Exposed core (glowing red)
+  add(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), coreMat, 0, 1.2, 0.42)
+    .rotation.x = Math.PI / 2;
 
-  function darkMatSafe() {
-    return new THREE.MeshStandardMaterial({ color: 0x0c0c0c, metalness: 0.6, roughness: 0.6 });
-  }
+  // Shoulders (angular spikes)
+  const shoulderGeo = new THREE.ConeGeometry(0.2, 0.4, 4);
+  add(shoulderGeo, darkMetalMat, -0.6, 1.5, 0).rotation.z = 0.3;
+  add(shoulderGeo, darkMetalMat, 0.6, 1.5, 0).rotation.z = -0.3;
 
-  // Arms (thin, hanging)
-  const armGeo = new THREE.CapsuleGeometry(0.08, 0.4, 6, 12);
-  const armL = add(armGeo, bodyMat, -0.55, 0.9, 0);
-  const armR = add(armGeo, bodyMat, 0.55, 0.9, 0);
-  armL.rotation.z = 0.3;
-  armR.rotation.z = -0.3;
-  // Hands
-  add(new THREE.SphereGeometry(0.1, 12, 12), skinMat, -0.7, 0.6, 0);
-  add(new THREE.SphereGeometry(0.1, 12, 12), skinMat, 0.7, 0.6, 0);
+  // Arms (mechanical, segmented)
+  const upperArmGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.5, 8);
+  const forearmGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.4, 8);
+  const armL = new THREE.Group();
+  armL.position.set(-0.7, 1.3, 0);
+  const upperArmL = new THREE.Mesh(upperArmGeo, metalMat);
+  upperArmL.position.y = -0.25;
+  armL.add(upperArmL);
+  const forearmL = new THREE.Mesh(forearmGeo, darkMetalMat);
+  forearmL.position.y = -0.6;
+  armL.add(forearmL);
+  // Claw hand
+  const clawGeo = new THREE.ConeGeometry(0.08, 0.2, 4);
+  const clawL1 = new THREE.Mesh(clawGeo, chromeMat);
+  clawL1.position.set(-0.05, -0.85, 0);
+  clawL1.rotation.z = 0.2;
+  armL.add(clawL1);
+  const clawL2 = new THREE.Mesh(clawGeo, chromeMat);
+  clawL2.position.set(0.05, -0.85, 0);
+  clawL2.rotation.z = -0.2;
+  armL.add(clawL2);
+  robot.add(armL);
 
-  // ── Head (large, chibi) ─────────────────────────────────────
-  headGroup.position.set(0, 1.6, 0);
-  character.add(headGroup);
+  const armR = new THREE.Group();
+  armR.position.set(0.7, 1.3, 0);
+  const upperArmR = new THREE.Mesh(upperArmGeo, metalMat);
+  upperArmR.position.y = -0.25;
+  armR.add(upperArmR);
+  const forearmR = new THREE.Mesh(forearmGeo, darkMetalMat);
+  forearmR.position.y = -0.6;
+  armR.add(forearmR);
+  const clawR1 = new THREE.Mesh(clawGeo, chromeMat);
+  clawR1.position.set(-0.05, -0.85, 0);
+  clawR1.rotation.z = 0.2;
+  armR.add(clawR1);
+  const clawR2 = new THREE.Mesh(clawGeo, chromeMat);
+  clawR2.position.set(0.05, -0.85, 0);
+  clawR2.rotation.z = -0.2;
+  armR.add(clawR2);
+  robot.add(armR);
 
-  // Face base (skin)
-  add(new THREE.SphereGeometry(0.7, 32, 32), skinMat, 0, 0, 0, headGroup);
+  // Legs (thick, mechanical)
+  const thighGeo = new THREE.CylinderGeometry(0.12, 0.15, 0.5, 8);
+  const shinGeo = new THREE.CylinderGeometry(0.1, 0.12, 0.4, 8);
+  const footGeo = new THREE.BoxGeometry(0.25, 0.1, 0.4);
 
-  // Hair (top and sides)
-  const hairTop = add(new THREE.SphereGeometry(0.72, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat, 0, 0.1, -0.05, headGroup);
-  hairTop.scale.set(1, 0.9, 1);
-  // Hair bangs (front)
-  const bangs = add(new THREE.SphereGeometry(0.65, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.3), hairMat, 0, 0.25, 0.15, headGroup);
-  bangs.scale.set(1, 0.7, 0.8);
-  // Side hair
-  const sideHairL = add(new THREE.BoxGeometry(0.15, 0.6, 0.5), hairMat, -0.6, 0, 0.1, headGroup);
-  const sideHairR = add(new THREE.BoxGeometry(0.15, 0.6, 0.5), hairMat, 0.6, 0, 0.1, headGroup);
-  sideHairL.rotation.z = 0.2;
-  sideHairR.rotation.z = -0.2;
+  const legL = new THREE.Group();
+  legL.position.set(-0.25, 0.5, 0);
+  const thighL = new THREE.Mesh(thighGeo, metalMat);
+  thighL.position.y = -0.25;
+  legL.add(thighL);
+  const shinL = new THREE.Mesh(shinGeo, darkMetalMat);
+  shinL.position.y = -0.6;
+  legL.add(shinL);
+  const footL = new THREE.Mesh(footGeo, chromeMat);
+  footL.position.set(0, -0.85, 0.1);
+  legL.add(footL);
+  robot.add(legL);
 
-  // ── Face features ───────────────────────────────────────────
-  // Eyes (large, anime-style)
-  const eyeWhiteGeo = new THREE.SphereGeometry(0.18, 16, 16);
-  const eyeL = add(eyeWhiteGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 }), -0.25, 0.05, 0.55, headGroup);
-  const eyeR = add(eyeWhiteGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 }), 0.25, 0.05, 0.55, headGroup);
-  eyeL.scale.set(1, 1.3, 0.5);
-  eyeR.scale.set(1, 1.3, 0.5);
+  const legR = new THREE.Group();
+  legR.position.set(0.25, 0.5, 0);
+  const thighR = new THREE.Mesh(thighGeo, metalMat);
+  thighR.position.y = -0.25;
+  legR.add(thighR);
+  const shinR = new THREE.Mesh(shinGeo, darkMetalMat);
+  shinR.position.y = -0.6;
+  legR.add(shinR);
+  const footR = new THREE.Mesh(footGeo, chromeMat);
+  footR.position.set(0, -0.85, 0.1);
+  legR.add(footR);
+  robot.add(legR);
 
-  // Pupils (large, colored)
-  const pupilGeo = new THREE.SphereGeometry(0.12, 16, 16);
-  const pupilL = add(pupilGeo, eyeMat, -0.25, 0.05, 0.65, headGroup);
-  const pupilR = add(pupilGeo, eyeMat, 0.25, 0.05, 0.65, headGroup);
-  pupilL.scale.set(1, 1.2, 0.6);
-  pupilR.scale.set(1, 1.2, 0.6);
+  // ── Head (angular, menacing) ────────────────────────────────
+  headGroup.position.set(0, 2.0, 0);
+  robot.add(headGroup);
 
-  // Eyelashes (upper)
-  const lashGeo = new THREE.BoxGeometry(0.2, 0.03, 0.05);
-  const lashMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
-  add(lashGeo, lashMat, -0.25, 0.2, 0.6, headGroup);
-  add(lashGeo, lashMat, 0.25, 0.2, 0.6, headGroup);
+  // Skull (angular)
+  add(new THREE.BoxGeometry(0.6, 0.5, 0.5), metalMat, 0, 0, 0, headGroup);
+  // Face plate (dark)
+  add(new THREE.BoxGeometry(0.5, 0.35, 0.05), darkMetalMat, 0, -0.05, 0.28, headGroup);
 
-  // Eyebrows
-  const browGeo = new THREE.BoxGeometry(0.2, 0.04, 0.05);
-  const browMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
-  const browL = add(browGeo, browMat, -0.25, 0.3, 0.55, headGroup);
-  const browR = add(browGeo, browMat, 0.25, 0.3, 0.55, headGroup);
-  browL.rotation.z = -0.1;
-  browR.rotation.z = 0.1;
+  // Eyes (glowing red slits)
+  const eyeGeo = new THREE.BoxGeometry(0.15, 0.05, 0.05);
+  add(eyeGeo, eyeMat, -0.15, 0.05, 0.32, headGroup);
+  add(eyeGeo, eyeMat, 0.15, 0.05, 0.32, headGroup);
 
-  // Nose (small)
-  add(new THREE.SphereGeometry(0.04, 8, 8), skinMat, 0, -0.1, 0.65, headGroup);
+  // Eyebrow ridges (sharp)
+  const browGeo = new THREE.BoxGeometry(0.2, 0.03, 0.1);
+  add(browGeo, darkMetalMat, -0.15, 0.15, 0.3, headGroup).rotation.z = -0.2;
+  add(browGeo, darkMetalMat, 0.15, 0.15, 0.3, headGroup).rotation.z = 0.2;
 
-  // Mouth (small smile)
-  const mouth = add(new THREE.TorusGeometry(0.08, 0.015, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0x8a4a3a }), 0, -0.25, 0.6, headGroup);
-  mouth.rotation.x = Math.PI;
-  mouth.rotation.z = Math.PI;
+  // Mouth (thin line)
+  add(new THREE.BoxGeometry(0.2, 0.02, 0.02), darkMetalMat, 0, -0.15, 0.32, headGroup);
 
-  // Blush (optional)
-  const blushGeo = new THREE.SphereGeometry(0.08, 8, 8);
-  const blushMat = new THREE.MeshStandardMaterial({ color: 0xffb6c1, transparent: true, opacity: 0.4 });
-  add(blushGeo, blushMat, -0.4, -0.1, 0.5, headGroup);
-  add(blushGeo, blushMat, 0.4, -0.1, 0.5, headGroup);
+  // Crest (top spike)
+  const crest = add(new THREE.ConeGeometry(0.1, 0.3, 4), chromeMat, 0, 0.35, 0, headGroup);
+  crest.rotation.x = -0.2;
 
-  // ── Accessories ─────────────────────────────────────────────
-  // Headphones (tech vibe)
-  const headphoneBand = add(new THREE.TorusGeometry(0.65, 0.05, 8, 32, Math.PI), accentMat, 0, 0.2, 0, headGroup);
-  headphoneBand.rotation.x = Math.PI / 2;
-  const earL = add(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 16), accentMat, -0.65, 0, 0, headGroup);
-  const earR = add(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 16), accentMat, 0.65, 0, 0, headGroup);
-  earL.rotation.z = Math.PI / 2;
-  earR.rotation.z = Math.PI / 2;
+  // Side vents (angular)
+  const ventGeo = new THREE.BoxGeometry(0.1, 0.2, 0.05);
+  add(ventGeo, darkMetalMat, -0.35, 0, 0.1, headGroup);
+  add(ventGeo, darkMetalMat, 0.35, 0, 0.1, headGroup);
 
   // ── Add to scene ────────────────────────────────────────────
-  scene.add(character);
+  scene.add(robot);
 
   // ── Particle field ───────────────────────────────────────────
   const COUNT = MOBILE ? 350 : 900;
@@ -206,7 +231,7 @@ import * as THREE from "three";
   const particles = new THREE.Points(
     pGeo,
     new THREE.PointsMaterial({
-      color: 0xff8a3d,
+      color: 0xff3333,
       size: MOBILE ? 0.035 : 0.05,
       transparent: true,
       opacity: 0.75,
@@ -226,7 +251,7 @@ import * as THREE from "three";
     new THREE.TetrahedronGeometry(0.22),
   ];
   const shapeMat = new THREE.MeshStandardMaterial({
-    color: 0xff7a1a,
+    color: 0xff3333,
     metalness: 0.7,
     roughness: 0.4,
     transparent: true,
@@ -266,7 +291,7 @@ import * as THREE from "three";
     { x: 0.0, y: 0.0, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2 }, // work: zoom in
     { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8 }, // contact: small
   ];
-  const accentStops = [0xff7a1a, 0xffb020, 0xff7a1a, 0xff5a1a, 0xff7a1a, 0xffb020];
+  const accentStops = [0xff3333, 0xff6666, 0xff3333, 0xff5555, 0xff3333, 0xff6666];
 
   const keys = [];
   function buildKeys() {
@@ -324,7 +349,7 @@ import * as THREE from "three";
   const scanLine = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 0.3),
     new THREE.MeshBasicMaterial({
-      color: 0xff7a1a,
+      color: 0xff3333,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
@@ -375,8 +400,6 @@ import * as THREE from "three";
   // ── Idle animation state ─────────────────────────────────────
   let lastFrame = performance.now();
   let spin = 0;
-  let nextBlink = 2 + Math.random() * 3;
-  let blinkT = 0;
   const cur = { ...poses[0] };
   const tmpColor = new THREE.Color();
   const bgBase = new THREE.Color(0x0a0a0a);
@@ -398,6 +421,10 @@ import * as THREE from "three";
     }
     cur.ry = lerpAngle(cur.ry, target.ry + spin, k);
     tmpColor.setHex(target.accent);
+    eyeMat.emissive.lerp(tmpColor, k);
+    eyeMat.emissiveIntensity = lerp(eyeMat.emissiveIntensity, 2.5 + cur.glow * 1.5 + clickAnim * 3, k);
+    coreMat.emissive.lerp(tmpColor, k);
+    coreMat.emissiveIntensity = lerp(coreMat.emissiveIntensity, 2.0 + cur.glow * 1.2 + clickAnim * 2, k);
     accentMat.emissive.lerp(tmpColor, k);
     accentMat.emissiveIntensity = lerp(accentMat.emissiveIntensity, 1.6 + cur.glow * 0.9 + clickAnim * 2, k);
     keyLight.color.lerp(tmpColor, k * 0.5);
@@ -408,39 +435,23 @@ import * as THREE from "three";
     mouse.y = lerp(mouse.y, mouse.ty, 0.04);
 
     // idle motion
-    character.position.set(
+    robot.position.set(
       cur.x + mouse.x * 0.25,
-      cur.y + Math.sin(t * 1.4) * 0.14 + mouse.y * -0.12,
+      cur.y + Math.sin(t * 1.2) * 0.1 + mouse.y * -0.1,
       cur.z
     );
-    character.rotation.y = cur.ry + mouse.x * 0.35;
-    character.rotation.z = Math.sin(t * 0.9) * 0.05 + mouse.x * 0.05;
+    robot.rotation.y = cur.ry + mouse.x * 0.35;
+    robot.rotation.z = Math.sin(t * 0.7) * 0.03 + mouse.x * 0.05;
     const sc = cur.s * (MOBILE ? 0.72 : 1);
-    character.scale.setScalar(sc);
+    robot.scale.setScalar(sc);
 
-    // head idle motion
-    headGroup.rotation.y = Math.sin(t * 0.7) * 0.18;
-    headGroup.rotation.x = Math.sin(t * 1.1) * 0.06;
+    // head idle motion (more menacing)
+    headGroup.rotation.y = Math.sin(t * 0.5) * 0.25;
+    headGroup.rotation.x = Math.sin(t * 0.9) * 0.08;
 
-    // arm idle motion
-    armL.rotation.x = Math.sin(t * 1.6) * 0.25;
-    armR.rotation.x = -Math.sin(t * 1.6) * 0.25;
-
-    // blink
-    nextBlink -= dt;
-    if (nextBlink <= 0 && blinkT <= 0) {
-      blinkT = 0.14;
-      nextBlink = 2 + Math.random() * 4;
-    }
-    if (blinkT > 0) {
-      blinkT -= dt;
-      const b = Math.max(0.08, Math.abs(Math.sin((blinkT / 0.14) * Math.PI)));
-      pupilL.scale.y = b * 1.2;
-      pupilR.scale.y = b * 1.2;
-    } else {
-      pupilL.scale.y = 1.2;
-      pupilR.scale.y = 1.2;
-    }
+    // arm idle motion (slower, more deliberate)
+    armL.rotation.x = Math.sin(t * 1.2) * 0.15;
+    armR.rotation.x = -Math.sin(t * 1.2) * 0.15;
 
     // particles drift
     particles.rotation.y = t * 0.03 * cur.ps + spin * 0.4;
@@ -470,26 +481,27 @@ import * as THREE from "three";
       }
     }
 
-    // click animation
+    // click animation (more dramatic)
     if (clickAnim > 0) {
       clickAnim -= dt * 2;
       if (clickAnim < 0) clickAnim = 0;
       const k = Math.max(0, clickAnim);
-      character.rotation.y += k * 0.5;
-      character.scale.setScalar(sc * (1 + k * 0.2));
+      robot.rotation.y += k * 0.8;
+      robot.scale.setScalar(sc * (1 + k * 0.3));
+      robot.position.y += k * 0.2; // slight jump
     }
 
-    // background color pulse
+    // background color pulse (red tint)
     const pulse = Math.sin(t * 0.8) * 0.02;
     const baseR = 10 + ((cur.accent >> 16) & 255) * 0.008;
-    const baseG = 10 + pulse * 3;
-    const baseB = 10 + pulse * 3;
+    const baseG = 10 + pulse * 2;
+    const baseB = 10 + pulse * 2;
     renderer.setClearColor(new THREE.Color(baseR / 255, baseG / 255, baseB / 255), 0);
 
     camera.position.z = lerp(camera.position.z, cur.cam, k);
     camera.position.x = mouse.x * 0.4;
     camera.position.y = -mouse.y * 0.25;
-    camera.lookAt(character.position.x * 0.4, character.position.y * 0.4, 0);
+    camera.lookAt(robot.position.x * 0.4, robot.position.y * 0.4, 0);
 
     renderer.render(scene, camera);
   }
