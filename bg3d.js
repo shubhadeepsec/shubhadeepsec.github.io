@@ -142,6 +142,45 @@ import * as THREE from "three";
   );
   scene.add(particles);
 
+  // ── Floating geometric shapes ───────────────────────────────
+  const shapeCount = isMobile ? 20 : 45;
+  const shapes = [];
+  const shapeGeos = [
+    new THREE.BoxGeometry(0.25, 0.25, 0.25),
+    new THREE.OctahedronGeometry(0.2),
+    new THREE.TetrahedronGeometry(0.22),
+  ];
+  const shapeMat = new THREE.MeshStandardMaterial({
+    color: 0xff7a1a,
+    metalness: 0.7,
+    roughness: 0.4,
+    transparent: true,
+    opacity: 0.5,
+  });
+
+  for (let i = 0; i < shapeCount; i++) {
+    const geo = shapeGeos[Math.floor(Math.random() * shapeGeos.length)];
+    const mesh = new THREE.Mesh(geo, shapeMat);
+    mesh.position.set(
+      (Math.random() - 0.5) * 14,
+      (Math.random() - 0.5) * 10 - 2,
+      -2 - Math.random() * 10
+    );
+    mesh.rotation.set(
+      Math.random() * Math.PI,
+      Math.random() * Math.PI,
+      Math.random() * Math.PI
+    );
+    mesh.userData = {
+      speed: 0.2 + Math.random() * 0.4,
+      rotSpeed: (Math.random() - 0.5) * 1.5,
+      amp: 0.3 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+    };
+    scene.add(mesh);
+    shapes.push(mesh);
+  }
+
   // Scroll poses ─────────────────────────────────────────────
   // One pose per section: hero, about, stats, skills, work, contact.
   // p = normalized scroll position of the section center.
@@ -208,6 +247,23 @@ import * as THREE from "three";
     };
   }
 
+  // ── Background scan line ─────────────────────────────────────
+  const scanLine = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 0.3),
+    new THREE.MeshBasicMaterial({
+      color: 0xff7a1a,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  scanLine.position.z = -5;
+  scene.add(scanLine);
+
+  let scanY = -4;
+  let scanActive = false;
+  let scanNext = 3 + Math.random() * 4;
+
   // ── Input / scroll state ─────────────────────────────────────
   let scrollP = 0;
   let vel = 0;
@@ -238,13 +294,20 @@ import * as THREE from "three";
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  // ── Click interaction ───────────────────────────────────────
+  canvas.addEventListener("click", () => {
+    clickAnim = 1;
+  });
+
   // ── Idle animation state ─────────────────────────────────────
   let lastFrame = performance.now();
   let spin = 0;
   let nextBlink = 2 + Math.random() * 3;
   let blinkT = 0;
+  let clickAnim = 0;
   const cur = { ...poses[0] };
   const tmpColor = new THREE.Color();
+  const bgBase = new THREE.Color(0x0a0a0a);
 
   function tick() {
     const now = performance.now();
@@ -310,6 +373,47 @@ import * as THREE from "three";
     // particles drift + scroll-speed response
     particles.rotation.y = t * 0.03 * cur.ps + spin * 0.4;
     particles.rotation.x = Math.sin(t * 0.11) * 0.08;
+
+    // floating shapes
+    shapes.forEach((mesh) => {
+      mesh.rotation.x += mesh.userData.rotSpeed * dt;
+      mesh.rotation.y += mesh.userData.rotSpeed * 0.7 * dt;
+      mesh.position.y += Math.sin(t * mesh.userData.speed + mesh.userData.phase) * mesh.userData.amp * dt;
+    });
+
+    // scan line
+    scanNext -= dt;
+    if (scanNext <= 0 && !scanActive) {
+      scanActive = true;
+      scanY = -4;
+    }
+    if (scanActive) {
+      scanY += 4 * dt;
+      scanLine.position.y = scanY;
+      scanLine.material.opacity = Math.max(0, 0.5 - Math.abs(scanY) * 0.12);
+      if (scanY > 4) {
+        scanActive = false;
+        scanLine.material.opacity = 0;
+        scanNext = 4 + Math.random() * 5;
+      }
+    }
+
+    // click animation
+    if (clickAnim > 0) {
+      clickAnim -= dt * 3;
+      if (clickAnim < 0) clickAnim = 0;
+      const k = Math.max(0, clickAnim);
+      bot.rotation.y += k * 0.5;
+      bot.scale.setScalar(sc * (1 + k * 0.15));
+      accentMat.emissiveIntensity = 1.6 + cur.glow * 0.9 + k * 2;
+    }
+
+    // background color pulse per section
+    const pulse = Math.sin(t * 0.8) * 0.02;
+    const baseR = 10 + ((cur.accent >> 16) & 255) * 0.008;
+    const baseG = 10 + pulse * 3;
+    const baseB = 10 + pulse * 3;
+    renderer.setClearColor(new THREE.Color(baseR / 255, baseG / 255, baseB / 255), 0);
 
     camera.position.z = lerp(camera.position.z, cur.cam, k);
     camera.position.x = mouse.x * 0.4;
