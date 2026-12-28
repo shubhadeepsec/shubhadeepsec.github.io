@@ -142,18 +142,19 @@ import * as THREE from "three";
   );
   scene.add(particles);
 
-  // ── Scroll poses ─────────────────────────────────────────────
-  // One pose per section: hero, about, skills, work, contact.
+  // Scroll poses ─────────────────────────────────────────────
+  // One pose per section: hero, about, stats, skills, work, contact.
   // p = normalized scroll position of the section center.
-  const sectionSel = ["#top", "#about", "#skills", "#work", "#contact"];
+  const sectionSel = ["#top", "#about", "#stats", "#skills", "#work", "#contact"];
   const poses = [
     { x: 1.85, y: 0.35, z: 0, ry: 0.55, s: 1.0, cam: 6.6, glow: 1.0, ps: 1.0 },  // hero: right side, facing in
     { x: -1.9, y: 0.1, z: -0.5, ry: -0.9, s: 0.95, cam: 6.8, glow: 1.1, ps: 1.2 }, // about: left, turned
+    { x: 0.0, y: 0.6, z: -1.2, ry: Math.PI * 0.5, s: 1.1, cam: 6.3, glow: 1.6, ps: 1.8 }, // stats: center, glowing
     { x: 0.0, y: 1.1, z: -1.5, ry: Math.PI, s: 0.85, cam: 6.2, glow: 1.4, ps: 1.6 }, // skills: back turned, particles surge
     { x: 0.0, y: 0.0, z: -0.8, ry: Math.PI * 2, s: 1.3, cam: 4.9, glow: 1.8, ps: 2.2 }, // work: zoom in
     { x: 0.0, y: -0.35, z: -0.4, ry: Math.PI * 2 + 0.5, s: 0.8, cam: 7.4, glow: 0.9, ps: 0.8 }, // contact: small, settle
   ];
-  const accentStops = [0xff7a1a, 0xffb020, 0xff5a1a, 0xff7a1a, 0xffb020];
+  const accentStops = [0xff7a1a, 0xffb020, 0xff7a1a, 0xff5a1a, 0xff7a1a, 0xffb020];
 
   const keys = [];
   function buildKeys() {

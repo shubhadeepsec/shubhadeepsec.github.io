@@ -74,11 +74,19 @@
     <a href="#" class="header__logo"><span class="header__logo-mark">◈</span>Shubhadeep<span class="header__logo-dim">.sec</span></a>
     <nav class="header__nav" aria-label="Primary">
       <a href="#about" class="header__link" data-scroll="#about">About</a>
+      <a href="#stats" class="header__link" data-scroll="#stats">Stats</a>
       <a href="#skills" class="header__link" data-scroll="#skills">Skills</a>
       <a href="#work" class="header__link" data-scroll="#work">Work</a>
       <a href="#contact" class="header__link" data-scroll="#contact">Contact</a>
     </nav>
-    <a href="resume.pdf" class="header__cta" target="_blank" rel="noopener">Resume ↗</a>
+    <div class="header__actions">
+      <a href="resume.pdf" class="header__cta" target="_blank" rel="noopener">Resume ↗</a>
+      <button class="header__menu-btn" aria-label="Menu" aria-expanded="false">
+        <span class="header__menu-line"></span>
+        <span class="header__menu-line"></span>
+        <span class="header__menu-line"></span>
+      </button>
+    </div>
   </header>
 
   <main id="main">
@@ -92,7 +100,9 @@
               <span class="landing-name__line">Shubhadeep</span>
               <span class="landing-name__line">Mahapatra</span>
             </h1>
+            <div class="hero__badge"><span class="hero__badge-dot"></span>Available for work</div>
           </div>
+          <p class="hero__pitch">Offensive security researcher · AI automation · Bug bounty</p>
           <div class="landing-info">
             <h2 class="landing-info-h2">
               <div class="landing-role-a">Cybersecurity Researcher</div>
@@ -107,8 +117,8 @@
             <div class="hero__stat"><span class="hero__stat-label">Focus</span><span class="hero__stat-val">Web + AI Sec</span></div>
           </div>
           <div class="hero__actions">
-            <a href="#work" class="btn btn--primary" data-scroll="#work">View Projects</a>
-            <a href="mailto:subhadip.sec@gmail.com" class="btn btn--ghost">Get in Touch</a>
+            <a href="resume.pdf" class="btn btn--primary btn--pulse" target="_blank" rel="noopener">Download Resume</a>
+            <a href="#work" class="btn btn--ghost" data-scroll="#work">View Projects</a>
           </div>
         </div>
       </div>
@@ -149,7 +159,7 @@
 
     <section class="skills skills-section section" id="skills">
       <div class="section__head">
-        <span class="section__idx">[02]</span>
+        <span class="section__idx">[04]</span>
         <h2 class="section__title title">Capabilities</h2>
       </div>
       <div class="skills__bento">
@@ -161,6 +171,25 @@
         <article class="skills__card"><span class="skills__icon">▣</span><h3>Python Tooling</h3><span class="skills__tag">python</span></article>
         <article class="skills__card"><span class="skills__icon">⬢</span><h3>Burp Suite</h3><span class="skills__tag">proxy</span></article>
         <article class="skills__card"><span class="skills__icon">⬤</span><h3>Linux / Kali</h3><span class="skills__tag">cli</span></article>
+      </div>
+    </section>
+
+    <section class="stats-section section" id="stats">
+      <div class="section__head">
+        <span class="section__idx">[03]</span>
+        <h2 class="section__title title">Achievements</h2>
+      </div>
+      <div class="stats__card">
+        <div class="stats__main">
+          <span class="stats__label">TryHackMe</span>
+          <span class="stats__value">Top 1%</span>
+          <a href="https://tryhackme.com/p/malrobust" target="_blank" rel="noopener" class="stats__link">View Profile ↗</a>
+        </div>
+        <div class="stats__grid">
+          <div class="stats__item"><span class="stats__item-label">Labs</span><span class="stats__item-val">100+</span></div>
+          <div class="stats__item"><span class="stats__item-label">VDP</span><span class="stats__item-val">Active</span></div>
+          <div class="stats__item"><span class="stats__item-label">Focus</span><span class="stats__item-val">Web + AI</span></div>
+        </div>
       </div>
     </section>
 
@@ -176,7 +205,7 @@
     <section class="work-section section" id="work">
       <div class="work-container section__wrap">
         <div class="work-head">
-          <span class="section__idx">[03]</span>
+          <span class="section__idx">[05]</span>
           <h2 class="work-heading title">My <span>Work</span></h2>
         </div>
         <div class="work-viewport">
@@ -188,6 +217,7 @@
                   <div class="work-box__front-meta">
                     <span class="work-box__num">01</span>
                     <h3>BREAKBOT</h3>
+                    <span class="work-box__metric">13 OWASP LLM levels</span>
                     <span class="work-box__hint">Tap for details</span>
                   </div>
                 </div>
@@ -208,6 +238,7 @@
                   <div class="work-box__front-meta">
                     <span class="work-box__num">02</span>
                     <h3>ALERT-CORRELATE</h3>
+                    <span class="work-box__metric">3247 alerts → 47 incidents</span>
                     <span class="work-box__hint">Tap for details</span>
                   </div>
                 </div>
@@ -229,6 +260,9 @@
     <section class="contact contact-section section" id="contact">
       <h2 class="contact-name title">Shubhadeep Mahapatra</h2>
       <p class="contact__pitch">Currently hunting on public VDP programs. Open to security engineering roles, freelance pentest engagements, and research collabs — fastest reply via email.</p>
+      <div class="contact__cta-wrap">
+        <a href="mailto:subhadip.sec@gmail.com" class="btn btn--primary btn--pulse">Let's work together</a>
+      </div>
       <div class="contact__grid">
         <div class="contact__terminal contact-block">
           <div class="contact__term-bar"><span>secure_comms.exe</span></div>

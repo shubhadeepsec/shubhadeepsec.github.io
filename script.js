@@ -259,6 +259,7 @@
 
     revealEach(".section__head, .work-head, .marquee", { start: "top 88%", y: 36 });
     revealGroup(".about__grid > *", ".about", { start: "top 76%", stagger: 0.12 });
+    revealGroup(".stats__card > *", ".stats-section", { start: "top 72%", stagger: 0.1 });
     revealGroup(".skills__card", ".skills-section", {
       start: "top 72%",
       from: { scale: 0.96 },
@@ -272,6 +273,7 @@
       duration: 0.8,
     });
     revealEach(".contact__pitch", { start: "top 82%", y: 36 });
+    revealEach(".contact__cta-wrap", { start: "top 82%", y: 36 });
     revealEach(".footer", { start: "top 94%", y: 28, duration: 0.6 });
 
     if (window.innerWidth > 768) {
@@ -408,6 +410,66 @@
     onScroll();
   }
 
+  // ── Mobile menu ─────────────────────────────────────────────
+  function initMobileMenu() {
+    const btn = document.querySelector(".header__menu-btn");
+    const nav = document.querySelector(".header__nav");
+    if (!btn || !nav) return;
+
+    const toggle = () => {
+      const isOpen = nav.classList.toggle("header__nav--open");
+      btn.setAttribute("aria-expanded", isOpen);
+      document.body.style.overflow = isOpen ? "hidden" : "";
+    };
+
+    btn.addEventListener("click", toggle);
+
+    nav.querySelectorAll(".header__link").forEach((link) => {
+      link.addEventListener("click", () => {
+        nav.classList.remove("header__nav--open");
+        btn.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+      });
+    });
+  }
+
+  // ── Magnetic buttons ────────────────────────────────────────
+  function initMagneticButtons() {
+    document.querySelectorAll(".btn").forEach((btn) => {
+      const onMove = (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+      };
+      const onLeave = () => {
+        btn.style.transform = "";
+      };
+      btn.addEventListener("mousemove", onMove);
+      btn.addEventListener("mouseleave", onLeave);
+    });
+  }
+
+  // ── Cursor trail glow ───────────────────────────────────────
+  function initCursorGlow() {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const cursor = document.createElement("div");
+    cursor.className = "cursor-glow";
+    document.body.appendChild(cursor);
+    let x = 0, y = 0, tx = 0, ty = 0;
+    document.addEventListener("mousemove", (e) => {
+      x = e.clientX;
+      y = e.clientY;
+    });
+    const tick = () => {
+      tx += (x - tx) * 0.12;
+      ty += (y - ty) * 0.12;
+      cursor.style.transform = `translate(${tx}px, ${ty}px)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
   // ── Init ──────────────────────────────────────────────────────
   function initSite() {
     document.getElementById("year").textContent = String(new Date().getFullYear());
@@ -415,6 +477,9 @@
     initTerminal();
     initWorkFlip();
     initNavSpy();
+    initMobileMenu();
+    initMagneticButtons();
+    initCursorGlow();
     runInitialFX();
   }
 
